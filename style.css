@@ -1,0 +1,1055 @@
+:root{color-scheme:light;--ink:#33433c;--paper:#f3efe4;--line:#d6d3c5;--muted:#74796b;--green:#405b4d;--red:#a7493f;--cream:#fffdf5}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;-webkit-tap-highlight-color:transparent}
+button,input{font:inherit}button{cursor:pointer}button:focus-visible,input:focus-visible{outline:3px solid #b88546;outline-offset:3px}button:disabled{opacity:.65;cursor:default}[hidden]{display:none!important}
+.top{max-width:1080px;margin:0 auto;padding:20px 28px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between}.brand{font:600 19px Georgia,serif;display:flex;align-items:center;gap:8px}.flake{font-family:Georgia,serif;color:var(--red);font-size:26px}.quiet{background:transparent;border:1px solid var(--line);border-radius:30px;color:var(--green);padding:9px 15px;font-size:14px}
+main{max-width:1040px;margin:0 auto;padding:28px 28px 12px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:48px;align-items:center}
+.controls{min-width:0}.pretitle{font-size:12px;letter-spacing:.14em;font-weight:650;color:var(--red);margin-bottom:12px}h1{font:normal clamp(65px,8vw,106px)/.88 Georgia,"Times New Roman",serif;margin:0;color:var(--green);letter-spacing:-.062em}.intro{line-height:1.55;color:var(--muted);margin:19px 0 27px;max-width:330px}
+.stage-header{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}.stage-name{font:normal 22px Georgia,serif}.stage-steps{display:flex;gap:5px}.step{height:7px;width:23px;border-radius:10px;background:#d9d5c9}.step.active{background:var(--red)}.step.done{background:var(--green)}
+.scoreboard{padding:15px;background:#fffdf5a0;border:1px solid var(--line);border-radius:13px}.pattern-head{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:var(--muted);margin-bottom:12px}.sequence{display:flex;flex-wrap:wrap;gap:6px;align-items:center;min-height:38px}.note{height:35px;min-width:34px;padding:0 5px;font:600 19px Georgia,serif;display:grid;place-items:center;border:1px solid #e0d9c9;border-radius:7px;color:#74776c;background:#eee9dd;transition:background .15s,color .15s,transform .15s}.note.current{background:#fffaf0;color:var(--red);border:2px solid var(--red)}.note.done{background:var(--green);color:white;border-color:var(--green)}.note.preview{background:#eec688;color:var(--ink);transform:translateY(-3px)}#feedback{font-size:14px;line-height:1.4;min-height:38px;margin-top:12px;color:var(--muted)}#feedback.error{color:var(--red)}#feedback.success{color:var(--green);font-weight:600}
+.action-row{display:flex;gap:9px;margin-top:11px;align-items:stretch}.primary,.secondary{border-radius:9px;padding:13px 15px;min-height:47px;border:0;font-weight:650;font-size:14px;line-height:1.4}.primary{background:var(--green);color:white;flex:1}.primary span{font-size:11px;margin-right:4px}.secondary{background:var(--cream);border:1px solid var(--line);color:var(--green)}.secondary:hover,.quiet:hover{background:#fffdf5}.primary:hover{background:#334c40}.options{display:flex;gap:14px;flex-wrap:wrap;margin-top:19px}.toggle{font-size:13px;display:flex;align-items:center;gap:7px;cursor:pointer;color:var(--green)}.toggle input{accent-color:var(--green);width:17px;height:17px;margin:0}.tip{font-size:13px;color:var(--muted);line-height:1.55;margin:17px 0}.completion{font:normal 25px Georgia,serif;margin-top:16px;color:var(--red)}#finished p{font-size:14px;color:var(--muted);margin:8px 0 14px}#finished button{margin:0 5px 6px 0}
+.instrument{width:100%;min-width:0;max-width:480px;justify-self:center}.photo{position:relative;isolation:isolate;background:#aab8bc;border-radius:14px;overflow:hidden;aspect-ratio:1302/1768;box-shadow:0 10px 35px #36473b1c;touch-action:manipulation}.photo img{width:100%;height:100%;display:block;object-fit:contain;user-select:none;pointer-events:none}.keys{position:absolute;inset:0}.cookie{position:absolute;display:flex;align-items:center;justify-content:center;border:0;background:transparent;padding:0;touch-action:manipulation;border-radius:40%;color:var(--ink);-webkit-user-select:none;user-select:none;transition:filter .15s,background .15s}.cookie::before{content:"";position:absolute;inset:1px;border:2px solid transparent;border-radius:inherit;pointer-events:none;transition:background .12s,box-shadow .12s}.cookie .letter{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);min-width:25px;height:25px;display:grid;place-items:center;background:#fff9e9dc;border:1px solid #fff9e9;border-radius:50%;font:700 15px Georgia,serif;color:#39473e;box-shadow:0 1px 5px #3b372638;transition:all .12s;pointer-events:none}.hide-labels .letter{opacity:0}.cookie:focus-visible{outline:2px dashed #fff6d1;outline-offset:0}.cookie.hint .letter,.cookie.previewing .letter{opacity:1;background:#a7493f;color:white;border-color:#fff7e3;box-shadow:0 0 0 4px #fff1ce88,0 0 18px 6px #fff1ceaa;transform:translate(-50%,-50%) scale(1.13)}.cookie.previewing::before,.cookie.playing::before{background:#fff3c938;box-shadow:inset 0 0 14px #fff8d883}.cookie.playing .letter{opacity:1;color:#fff;background:#405b4d;transform:translate(-50%,-50%) scale(1.19);box-shadow:0 0 0 5px #fff3c777}.cookie.wrong .letter{background:#a7493f;color:white;animation:shake .23s}.cookie:not(.playing):hover .letter{opacity:1;transform:translate(-50%,-50%) scale(1.1)}.instrument-footer{display:flex;align-items:center;justify-content:space-between;padding:12px 1px;color:var(--muted);font-size:13px;gap:8px}.instrument-footer span:last-child{font:normal 19px Georgia,serif;color:var(--green);min-width:35px;text-align:right}footer{font-size:12px;color:var(--muted);text-align:center;padding:8px 0 16px}@keyframes shake{0%,100%{transform:translate(-50%,-50%)}30%{transform:translate(-65%,-50%)}70%{transform:translate(-35%,-50%)}}
+@media(min-width:820px){.instrument{max-width:min(480px,calc((100svh - 120px)*.7364))}}
+@media(max-width:819px){.top{padding:11px 16px}.brand{font-size:17px}.flake{font-size:21px}.quiet{padding:7px 11px;font-size:13px}main{max-width:520px;padding:15px 16px 6px;display:flex;flex-direction:column;gap:13px;align-items:stretch}.desktop-break{display:none}.pretitle{display:none}h1{font-size:47px;line-height:1}.intro{margin:7px 0 15px;font-size:14px;max-width:none}.stage-name{font-size:19px}.stage-header{margin-bottom:7px}.scoreboard{padding:10px 12px}.pattern-head{margin-bottom:7px;font-size:12px}.sequence{min-height:29px;gap:4px}.note{height:29px;min-width:24px;font-size:16px;padding:0 4px}#feedback{font-size:13px;min-height:18px;margin-top:7px}.action-row{margin-top:8px}.primary,.secondary{min-height:40px;padding:9px 12px;font-size:13px}.options{margin-top:10px;gap:13px}.toggle{font-size:12px}.tip{display:none}.instrument{width:min(100%,calc((100svh - 295px)*.7364));min-width:min(100%,280px);max-width:440px;align-self:center}.photo{border-radius:10px}.cookie .letter{min-width:21px;height:21px;font-size:13px}.instrument-footer{padding:7px 0;font-size:12px}footer{padding:3px 0 10px;font-size:11px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* Risograph paper and individually animated cookie keys */
+:root{--paper:#f8f1e3;--ink:#3c4739;--green:#4b5c3d;--red:#c34b37;--line:#d9ceb7;--muted:#766f5e}
+.photo{background-color:#9eacd0;background-image:radial-gradient(ellipse at 23% 20%,#adbbda80,transparent 65%),radial-gradient(circle at 10% 20%,#fff9 0 .5px,transparent .8px),radial-gradient(circle at 61% 80%,#6f81ad44 0 .5px,transparent .9px);background-size:auto,5px 7px,7px 5px;box-shadow:0 8px 0 #dcd5c2,0 15px 40px #4946381c;border:1px solid #8699bc;overflow:hidden}
+.cookie{overflow:visible;border-radius:30%;isolation:isolate;transform:translateZ(0)}
+.cookie::before{display:none}
+.art{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background-image:url('riso-cookies.png');background-repeat:no-repeat;pointer-events:none;z-index:-1;transform-origin:50% 75%;filter:drop-shadow(1px 3px 0 #735b372b)}
+.cookie .letter{background:#fff9e7e6;border:1px solid #fff1cf;color:#6c583c;box-shadow:1px 2px 0 #8c623344;font-size:14px;font-weight:bold}
+.cookie.hint .letter,.cookie.previewing .letter{background:#c34b37;border:1px solid #f8e3ae;box-shadow:0 0 0 3px #fff4c77d}
+.cookie.hint .art{filter:drop-shadow(0 0 5px #fff2b5) drop-shadow(1px 2px 0 #735b372b)}
+.cookie.playing .letter{background:#48623d}
+.cookie.wrong .letter{background:#c34b37}
+.cookie.playing,.cookie.previewing{z-index:2}
+.cookie.playing .art,.cookie.previewing .art{animation:cookie-hop .52s cubic-bezier(.22,.65,.38,1) both}
+.cookie[data-type="candle"].playing .art,.cookie[data-type="candle"].previewing .art,.cookie[data-type="bell"].playing .art,.cookie[data-type="bell"].previewing .art{animation:cookie-swing .52s ease-out both}
+.cookie[data-type="cat"].playing .art,.cookie[data-type="cat"].previewing .art,.cookie[data-type="person"].playing .art,.cookie[data-type="person"].previewing .art{animation:cookie-dance .52s ease-out both}
+.cookie[data-type="house"].playing .art,.cookie[data-type="house"].previewing .art,.cookie[data-type="palmier"].playing .art,.cookie[data-type="palmier"].previewing .art{animation:cookie-squash .52s ease-out both}
+.music-spark{position:absolute;left:76%;top:12%;opacity:0;color:#fff4d5;font:700 clamp(19px,4vw,32px) Georgia,serif;pointer-events:none;text-shadow:2px 2px 0 #ad5536;z-index:4}
+.cookie.playing .music-spark,.cookie.previewing .music-spark{animation:note-float .52s ease-out both}
+@keyframes cookie-hop{0%,100%{transform:translate(-50%,-50%) rotate(0) scale(1)}25%{transform:translate(-50%,-66%) rotate(-8deg) scale(1.13,.96)}49%{transform:translate(-50%,-53%) rotate(4deg) scale(.99,1.07)}70%{transform:translate(-50%,-49%) rotate(-2deg) scale(1.03,.97)}}
+@keyframes cookie-swing{0%,100%{transform:translate(-50%,-50%) rotate(0)}22%{transform:translate(-50%,-58%) rotate(-15deg)}46%{transform:translate(-50%,-56%) rotate(13deg)}68%{transform:translate(-50%,-50%) rotate(-7deg)}84%{transform:translate(-50%,-50%) rotate(3deg)}}
+@keyframes cookie-dance{0%,100%{transform:translate(-50%,-50%) rotate(0)}20%{transform:translate(-50%,-54%) rotate(-8deg) scale(1.04,.99)}42%{transform:translate(-50%,-57%) rotate(8deg) scale(.98,1.08)}65%{transform:translate(-50%,-51%) rotate(-5deg)}}
+@keyframes cookie-squash{0%,100%{transform:translate(-50%,-50%) scale(1)}18%{transform:translate(-50%,-42%) scale(1.10,.86)}40%{transform:translate(-50%,-61%) scale(.96,1.11)}64%{transform:translate(-50%,-48%) scale(1.04,.97)}}
+@keyframes note-float{0%{opacity:0;transform:translate(-10px,10px) scale(.6)}20%{opacity:1;transform:translate(0,0) rotate(-8deg) scale(1.25)}80%{opacity:.8;transform:translate(12px,-24px) rotate(8deg) scale(.9)}100%{opacity:0;transform:translate(17px,-35px) scale(.7)}}
+@media(max-width:819px){.cookie .letter{font-size:12px;min-width:20px;height:20px}}
+@media(prefers-reduced-motion:reduce){.cookie.playing .art,.cookie.previewing .art{filter:brightness(1.2) drop-shadow(0 0 4px #fff2b5)}}
+
+/* Open round cookie tin, lined with folded parchment. */
+main{grid-template-columns:minmax(0,.85fr) minmax(0,1.2fr);gap:40px;max-width:1140px}
+.instrument{max-width:min(640px,calc(100svh - 135px));width:100%}
+.photo{aspect-ratio:1;isolation:isolate;background:transparent url('riso-tin.png') center/100% 100% no-repeat;border:0;box-shadow:none;border-radius:0;overflow:visible}
+.keys{position:absolute;inset:0}
+.cookie .art{filter:drop-shadow(1px 2px 0 #6e4b2936)}
+.cookie[data-type="cat"]{z-index:1}
+.cookie.playing,.cookie.previewing{z-index:10!important}
+.instrument-footer{padding:9px 5%}
+@media(max-width:819px){
+ main{max-width:540px;gap:10px}
+ .instrument{max-width:480px;width:100%;min-width:0}
+ .photo{border-radius:0}
+ .cookie .letter{font-size:12px;min-width:19px;height:19px}
+}
+
+/* Three-quarter view: compress the cookie plane into the visible opening. */
+.photo{background-image:url('riso-tin-angle.png')}
+.keys{inset:17% 5% auto;width:90%;height:60%}
+.cookie[data-type="cat"] .art{background-size:100% 100%!important}
+.cookie .art{filter:drop-shadow(1px 3px 0 #7f512b59)}
+.cookie.hint .art{filter:drop-shadow(0 0 4px #fff1a5) drop-shadow(1px 3px 0 #7f512b59)}
+/* A single example of each cookie, with more natural proportions. */
+.keys{inset:13% 5% auto;width:90%;height:66%}
+
+/* Near-overhead opening with upright, tightly packed cookie keys. */
+.photo{background-image:url('riso-tin-overhead.png')}
+.keys{inset:2% 4% auto;width:92%;height:90%}
+.cookie{rotate:0deg!important}
+.cookie .letter{rotate:0deg!important}
+@keyframes cookie-hop{0%,100%{transform:translate(-50%,-50%) scale(1)}25%{transform:translate(-50%,-66%) scale(1.13,.96)}49%{transform:translate(-50%,-53%) scale(.99,1.07)}70%{transform:translate(-50%,-49%) scale(1.03,.97)}}
+@keyframes cookie-swing{0%,100%{transform:translate(-50%,-50%) scale(1)}22%{transform:translate(-50%,-62%) scale(1.04,1.06)}46%{transform:translate(-50%,-54%) scale(.98,.98)}68%{transform:translate(-50%,-51%) scale(1.02,1)}}
+@keyframes cookie-dance{0%,100%{transform:translate(-50%,-50%) scale(1)}20%{transform:translate(-50%,-55%) scale(1.06,.96)}42%{transform:translate(-50%,-60%) scale(.98,1.08)}65%{transform:translate(-50%,-51%) scale(1.03,.98)}}
+
+/* Individual crimped paper cups remain stationary as each cookie bounces. */
+.cookie-liner{position:absolute;transform:translate(-50%,-50%);background:url('riso-paper-liner.png') center/100% 100% no-repeat;pointer-events:none;z-index:0;filter:drop-shadow(0 2px 1px #806b4830)}
+.cookie{z-index:1}
+.cookie[data-type="cat"]{z-index:2}
+.cookie[data-type="cat"] .art{background-size:contain!important}
+
+/* Soft, translucent risograph inks on warm paper. */
+:root{--paper:#faf4e9;--ink:#4b493c;--green:#526045;--red:#b65343;--line:#e0d2bd;--muted:#7b705e}
+.photo{background-image:url('soft-tin.webp')}
+.art{background-image:url('soft-cookies.webp')}
+.cookie-liner{background-image:url('soft-liner.webp');filter:none}
+.cookie .art{filter:drop-shadow(0 1px 1px #855d3420)}
+.cookie.hint .art{filter:drop-shadow(0 0 3px #fff2bc88) drop-shadow(0 1px 1px #855d3420)}
+.cookie .letter{background:#fff8e9e0;border-color:#fff6e5;box-shadow:0 1px 2px #8c623333}
+.cookie.hint .letter,.cookie.previewing .letter{background:#b65343;box-shadow:0 0 0 2px #fff4c77d}
+
+.cookie-liner{filter:saturate(.69) brightness(1.04)}
+
+/* A quiet game screen: only the challenge and the illustrated instrument. */
+main{min-height:100svh;max-width:1180px;grid-template-columns:minmax(0,.75fr) minmax(0,1.2fr);gap:clamp(28px,5vw,64px);padding:32px}
+.controls{width:100%;max-width:420px;justify-self:center}
+.instrument{max-width:min(680px,calc(100svh - 64px));align-self:center}
+.cookie.hint .art{filter:brightness(1.14) drop-shadow(0 0 5px #fff8cc) drop-shadow(0 0 2px #d5a54b88)}
+.cookie.wrong .art{filter:saturate(.8) drop-shadow(0 0 2px #b65343)}
+@media(max-width:819px){main{min-height:100svh;max-width:540px;padding:20px 16px;gap:20px;justify-content:center;align-items:center}.controls{max-width:480px}.instrument{max-width:480px;width:100%}}
+
+/* The melody challenge sits directly above the cookie tin at every screen size. */
+main{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;max-width:760px;min-height:100svh;padding:24px 20px}
+.controls{max-width:480px;width:100%;flex:none}
+.instrument{width:100%;max-width:min(640px, max(360px, calc(100svh - 330px)));min-width:0;flex:none}
+@media(max-width:819px){main{padding:18px 16px;gap:16px;max-width:540px}.instrument{max-width:480px}}
+
+/* Cookie rhythm lane: the music is read as miniature cookie illustrations. */
+main{gap:20px;max-width:800px;padding:22px 18px}
+.rhythm-controls{max-width:660px}
+.rhythm-heading{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:0 2px 10px}
+.rhythm-heading h1{font:normal 25px/1.2 Georgia,serif;letter-spacing:-.02em;color:var(--green);margin:0}
+.rhythm-count{font-size:14px;color:var(--muted);font-variant-numeric:tabular-nums}
+.rhythm-track{--token-size:50px;position:relative;height:96px;overflow:hidden;border:1px solid #dfd2ba;border-radius:13px;background:#fffaf0b0;isolation:isolate}
+.track-line{position:absolute;left:0;right:0;top:50%;border-top:1px dashed #e4d6be;opacity:.9}
+.note-stream{position:absolute;inset:0;pointer-events:none;z-index:2}
+.rhythm-note{position:absolute;left:0;top:50%;width:var(--token-size);height:var(--token-size);will-change:transform}
+.rhythm-note .art{z-index:1;filter:drop-shadow(0 1px 1px #9a64372c)}
+.rhythm-note.near .art{filter:drop-shadow(0 0 3px #e5b66b)}
+.timing-marker{position:absolute;left:86%;top:0;bottom:0;width:2px;background:#58704a;z-index:3;transform:translateX(-50%);pointer-events:none;transition:background .12s}
+.timing-marker::before,.timing-marker::after{content:"";position:absolute;left:50%;transform:translateX(-50%);width:0;height:0;border:6px solid transparent}
+.timing-marker::before{top:0;border-top-color:#526045}.timing-marker::after{bottom:0;border-bottom-color:#526045}
+.timing-marker span{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:calc(var(--token-size) + 12px);height:calc(var(--token-size) + 12px);border:2px solid #52604585;border-radius:50%;background:#edf1d627;transition:background .15s,border-color .15s}
+.timing-marker.correct span{border-color:#526045;background:#a2bc7190;box-shadow:0 0 10px #9ca86c80}
+.timing-marker.missed span{border-color:#b65343;background:#d38a713b}
+.rhythm-bottom{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-top:10px;min-height:46px}
+.rhythm-bottom #feedback{flex:1;margin:0;min-height:0;font-size:14px;line-height:1.4}
+.rhythm-bottom .primary{flex:none;min-width:112px;min-height:42px;padding:10px 18px}
+.rhythm-bottom .stop{background:#fffaf0;color:var(--green);border:1px solid var(--line)}
+.instrument{max-width:min(640px,max(360px,calc(100svh - 240px)))}
+@media(max-width:819px){main{padding:16px 12px;gap:12px;max-width:540px}.rhythm-controls{max-width:480px}.rhythm-track{--token-size:42px;height:78px}.rhythm-heading h1{font-size:22px}.rhythm-bottom{gap:10px;min-height:40px}.rhythm-bottom .primary{min-width:88px;min-height:40px;padding:8px 13px}.rhythm-bottom #feedback{font-size:13px}.instrument{max-width:480px}}
+
+/* Center the timing target and show a prominent three-second count-in. */
+.rhythm-track{--token-size:46px}
+.timing-marker{left:50%}
+.countdown{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:calc(var(--token-size) + 12px);height:calc(var(--token-size) + 12px);display:grid;place-items:center;border-radius:50%;background:#faf4e9ed;border:2px solid var(--green);color:var(--green);font:normal 32px/1 Georgia,serif;z-index:4;pointer-events:none}
+@media(max-width:819px){.rhythm-track{--token-size:38px}.countdown{font-size:27px}}
+
+.rhythm-heading h1{min-width:0}
+.rhythm-count{flex-shrink:0}
+@media(max-width:819px){.rhythm-heading h1{font-size:clamp(17px,4.6vw,22px)}}
+
+/* A simple holiday-card result, with the illustrated tin performing the song. */
+.result-panel{width:100%;text-align:center;padding:5px 0 4px}
+.result-panel h1{font:normal clamp(30px,4.1vw,48px)/1.1 Georgia,serif;letter-spacing:-.04em;color:var(--green);margin:0 auto 9px;max-width:650px}
+.result-score{font:normal clamp(46px,6.5vw,72px)/1 Georgia,serif;letter-spacing:-.035em;color:var(--red);font-variant-numeric:tabular-nums;margin:8px auto 15px}
+.result-panel .secondary{min-height:39px;border-radius:30px;padding:8px 20px;background:transparent}
+.visually-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@media(max-width:819px){.result-panel h1{font-size:clamp(27px,7.2vw,35px);max-width:390px}.result-score{font-size:48px;margin-bottom:10px}}
+
+/* Powdered sugar drifting across the holiday card; little cream stars. */
+.holiday-snow{position:fixed;inset:0;overflow:hidden;z-index:20;pointer-events:none}
+.holiday-snow[hidden]{display:none}
+.sugar-flake,.sugar-glitter{position:absolute;top:-12px;opacity:0;animation:sugar-fall linear infinite;will-change:transform,opacity}
+.sugar-flake{border-radius:48% 52% 42% 58%;background:#fffdf7;box-shadow:0 .65px 1.2px #80674642,0 0 1px #fff;filter:blur(.15px)}
+.sugar-glitter{animation-name:glitter-fall;filter:drop-shadow(.45px .7px .8px #92794e66)}
+.sugar-glitter::before{content:"";position:absolute;inset:0;background:#fff9e6;clip-path:polygon(50% 1%,63% 33%,98% 36%,72% 59%,81% 95%,50% 76%,18% 95%,26% 59%,1% 36%,37% 31%)}
+@keyframes sugar-fall{0%{transform:translate3d(0,-15px,0);opacity:0}8%{opacity:var(--opacity)}90%{opacity:var(--opacity)}100%{transform:translate3d(var(--drift),calc(100vh + 30px),0);opacity:0}}
+@keyframes glitter-fall{0%{transform:translate3d(0,0,0) rotate(0) scale(.4);opacity:0}24%{opacity:var(--opacity)}40%{opacity:.15}58%{opacity:var(--opacity)}76%{opacity:.25}100%{transform:translate3d(var(--drift),calc(100vh + 30px),0) rotate(40deg) scale(.9);opacity:0}}
+.photo.finale-performing .cookie.previewing .art,.photo.finale-performing .cookie.previewing .music-spark{animation-duration:.29s}
+@media(prefers-reduced-motion:reduce){.holiday-snow{display:none!important}}
+
+.result-actions{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:8px}
+
+/* Grainy olive stock and cream letterpress-like type. */
+:root{--sage-paper:#8b906a;--sage-ink:#20291c;--sage-cream:#fff9e6}
+body{background-color:var(--sage-paper);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='grain' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.78' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 0.97 0 0 0 0 0.94 0 0 0 0 0.80 1.4 0 0 0 -.48'/%3E%3C/filter%3E%3Cpath fill='%23fff' opacity='.46' filter='url(%23grain)' d='M0 0h220v220H0z'/%3E%3C/svg%3E"),radial-gradient(ellipse min(80vw,620px) min(63vh,610px) at 50% var(--paper-glow-y,57%),#fff0bbbd 0%,#f4e5b09c 28%,#e8dda365 51%,#cbd29b2d 73%,transparent 98%),radial-gradient(ellipse at 50% 50%,transparent 48%,#c2c58c2a 74%,#ecdba65c 94%,#f3dda77a 115%);background-size:220px 220px,100% 100%,100% 100%;background-repeat:repeat,no-repeat,no-repeat;color:var(--sage-ink)}
+.rhythm-heading h1,.rhythm-count,.rhythm-bottom #feedback{color:var(--sage-ink)}
+.rhythm-bottom #feedback.error{color:#492218}
+.rhythm-bottom #feedback.success{color:#233520}
+.rhythm-track{background:#fff7e9eb;border-color:#e9e0c4}
+.rhythm-bottom .primary{background:#344530;color:var(--sage-cream)}
+.rhythm-bottom .primary:hover{background:#293a26}
+.rhythm-bottom .stop,.result-panel .secondary{background:var(--sage-cream);color:var(--sage-ink);border-color:#e5dfc6}
+.result-panel h1,.result-score{color:var(--sage-cream);text-shadow:0 1px 2px #52583688}
+.result-panel .secondary:hover{background:#fffdf5}
+/* A paper gift tag and separate ribbon pieces pull away from the tin. */
+.gift-wrap{position:absolute;inset:0;z-index:15;pointer-events:none}
+.gift-wrap svg{display:block;width:100%;height:100%;overflow:visible}
+.gift-bands{filter:url(#giftGrain) drop-shadow(0 5px 5px #5130204f)}
+.gift-card{filter:drop-shadow(0 5px 5px #463b2a50)}
+.wrap-part{transform-box:view-box;transform-origin:54% 48%}
+.gift-wrap.unwrapping .loop-left{animation:untie-left .92s cubic-bezier(.35,.05,.25,1) both}
+.gift-wrap.unwrapping .loop-right{animation:untie-right .92s cubic-bezier(.35,.05,.25,1) both}
+.gift-wrap.unwrapping .tail-left{animation:tail-left 1.12s ease-in-out both}
+.gift-wrap.unwrapping .tail-right{animation:tail-right 1.12s ease-in-out both}
+.gift-wrap.unwrapping .knot{animation:knot-away .65s ease-in both}
+.gift-wrap.unwrapping .gift-card{animation:tag-away 1.24s cubic-bezier(.32,.08,.4,1) both}
+.gift-wrap.unwrapping .band-left{animation:band-left 1.18s .18s ease-in-out both}
+.gift-wrap.unwrapping .band-right{animation:band-right 1.18s .18s ease-in-out both}
+.gift-wrap.unwrapping .band-top{animation:band-top 1.18s .18s ease-in-out both}
+.gift-wrap.unwrapping .band-bottom{animation:band-bottom 1.18s .18s ease-in-out both}
+@keyframes untie-left{0%{transform:none}42%{transform:rotate(-18deg) scale(.52,.9) translate(-110px,0)}100%{transform:translate(-410px,-220px) rotate(-42deg) scale(.55,.4);opacity:0}}
+@keyframes untie-right{0%{transform:none}45%{transform:rotate(20deg) scale(.55,.9) translate(125px,0)}100%{transform:translate(450px,145px) rotate(50deg) scale(.55,.4);opacity:0}}
+@keyframes tail-left{0%{transform:none}38%{transform:rotate(27deg) translate(-80px,5px)}100%{transform:translate(-580px,160px) rotate(-25deg);opacity:0}}
+@keyframes tail-right{0%{transform:none}38%{transform:rotate(-28deg) translate(0,70px)}100%{transform:translate(260px,530px) rotate(-35deg);opacity:0}}
+@keyframes knot-away{0%{transform:none}40%{transform:rotate(-13deg) scale(.75)}100%{transform:translate(95px,-65px) scale(.2);opacity:0}}
+@keyframes tag-away{0%{transform:none}32%{transform:translate(-30px,30px) rotate(-10deg)}100%{transform:translate(-420px,280px) rotate(-24deg);opacity:0}}
+@keyframes band-left{0%{transform:none}25%{transform:translate(-30px,0) rotate(-3deg)}100%{transform:translate(-640px,-110px);opacity:0}}
+@keyframes band-right{0%{transform:none}25%{transform:translate(35px,0) rotate(3deg)}100%{transform:translate(650px,100px);opacity:0}}
+@keyframes band-top{0%{transform:none}25%{transform:translate(8px,-45px) rotate(4deg)}100%{transform:translate(170px,-660px);opacity:0}}
+@keyframes band-bottom{0%{transform:none}25%{transform:translate(-8px,45px) rotate(-4deg)}100%{transform:translate(-140px,640px);opacity:0}}
+@media(prefers-reduced-motion:reduce){.gift-wrap.unwrapping{opacity:0}}
+body{overflow-x:clip}
+
+/* The opening is a playable paper gift tag, not a separate menu. */
+main.gift-ready .controls,main.gift-opening .controls{visibility:hidden;pointer-events:none}
+main .instrument{transition:transform .85s cubic-bezier(.24,.8,.28,1.12)}
+main.gift-ready .instrument{transform:translateY(-78px)}
+.gift-wrap{container-type:inline-size}
+.gift-tag{
+ position:absolute;left:11%;top:48%;width:49%;padding:3.5cqw 3.2cqw 3.2cqw;
+ transform:rotate(-8deg);transform-origin:90% 14%;pointer-events:auto;text-align:center;color:#3f5037;
+ background:#faf1da url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.78' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 .47 0 0 0 0 .38 0 0 0 0 .23 .55 0 0 0 -.2'/%3E%3C/filter%3E%3Cpath fill='white' opacity='.25' filter='url(%23n)' d='M0 0h180v180H0z'/%3E%3C/svg%3E");
+ border-radius:3px 10px 10px 3px;box-shadow:0 5px 8px #463b2a4a;
+}
+.gift-tag::after{content:"";position:absolute;right:3.7%;top:5%;width:2.5cqw;height:2.5cqw;border-radius:50%;background:#b7a68b;box-shadow:inset 1px 1px 2px #58493060;pointer-events:none}
+.gift-tag h2{font:normal clamp(21px,5.4cqw,37px)/1.02 Georgia,serif;letter-spacing:-.055em;margin:0 0 1.8cqw;color:#526045}
+.gift-tag p{font-size:clamp(12px,2.7cqw,16px);line-height:1.27;margin:0 0 2.4cqw;color:#454b37}
+.gift-tag .primary{min-height:34px;padding:1.8cqw 5cqw;border-radius:30px;background:#b64d42;color:#fff9e6;font-size:clamp(13px,2.8cqw,16px);box-shadow:0 1px 1px #653a2730}
+.gift-tag .primary:hover{background:#9e3d35}
+.gift-wrap.unwrapping .gift-tag{pointer-events:none;animation:card-tumble 1.15s .18s cubic-bezier(.32,.05,.44,1) both}
+@keyframes card-tumble{0%{transform:rotate(-8deg)}25%{transform:translate(-7%,5%) rotate(-17deg)}56%{transform:translate(-30%,23%) rotate(8deg)}100%{transform:translate(-100%,140%) rotate(-38deg);opacity:0}}
+.gift-wrap.unwrapping .gift-string{animation:string-release .65s ease-out both}
+@keyframes string-release{0%{stroke-dasharray:400;stroke-dashoffset:0}100%{stroke-dasharray:400;stroke-dashoffset:400;opacity:0}}
+/* The tails tug, loops loosen, and the horizontal strip lifts out of the tin. */
+.gift-wrap.unwrapping .tail-left{animation:tug-left 1.2s ease-in-out both}
+.gift-wrap.unwrapping .tail-right{animation:tug-right 1.2s .05s ease-in-out both}
+.gift-wrap.unwrapping .loop-left{animation:loosen-left 1.03s .13s ease-in-out both}
+.gift-wrap.unwrapping .loop-right{animation:loosen-right 1.03s .13s ease-in-out both}
+.gift-wrap.unwrapping .knot{animation:loosen-knot .99s .12s ease-in-out both}
+.gift-wrap.unwrapping .band-left,.gift-wrap.unwrapping .band-right{animation:lift-band .93s ease-in-out both}
+.gift-wrap.unwrapping .band-top{animation:band-top 1.2s .35s ease-in-out both}
+.gift-wrap.unwrapping .band-bottom{animation:band-bottom 1.2s .35s ease-in-out both}
+@keyframes tug-left{0%{transform:none}22%{transform:translate(-65px,23px) rotate(9deg) scaleX(1.2)}46%{transform:translate(-100px,-5px) rotate(-12deg) scaleX(1.16)}70%{transform:translate(-195px,-60px) rotate(22deg)}100%{transform:translate(-540px,-220px) rotate(-27deg) scaleX(1.4);opacity:0}}
+@keyframes tug-right{0%{transform:none}25%{transform:translate(20px,62px) rotate(-12deg) scaleY(1.18)}50%{transform:translate(46px,110px) rotate(8deg)}75%{transform:translate(155px,210px) rotate(-30deg)}100%{transform:translate(360px,470px) rotate(-40deg);opacity:0}}
+@keyframes loosen-left{0%{transform:none}22%{transform:scale(.88,1.07) rotate(-9deg)}52%{transform:scale(.4,.85) rotate(19deg) translate(-25px,14px)}76%{transform:scale(.18,1.2) rotate(-30deg) translate(-125px,-15px)}100%{transform:translate(-380px,-92px) rotate(-34deg) scale(.1,1.2);opacity:0}}
+@keyframes loosen-right{0%{transform:none}28%{transform:scale(1.08,.86) rotate(6deg)}54%{transform:scale(.68,.24) rotate(-13deg) translate(30px,0)}78%{transform:scale(1.2,.13) rotate(26deg) translate(60px,0)}100%{transform:translate(360px,100px) rotate(42deg) scale(1.3,.07);opacity:0}}
+@keyframes loosen-knot{0%,20%{transform:none}50%{transform:rotate(-18deg) scale(.85,1.04)}75%{transform:rotate(30deg) scale(.5,.7)}100%{transform:rotate(60deg) scale(.12);opacity:0}}
+@keyframes lift-band{0%,65%{opacity:1}100%{opacity:0}}
+/* The animated strip settles into this same paper-pink rhythm lane. */
+.ribbon-flight{position:fixed;inset:0;z-index:30;width:100%;height:100%;overflow:visible;pointer-events:none;filter:drop-shadow(0 4px 3px #5e3b3335)}
+.rhythm-track{border:0;border-radius:5px;background-color:#dda196;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.66' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 .48 0 0 0 0 .18 0 0 0 0 .14 .7 0 0 0 -.26'/%3E%3C/filter%3E%3Cpath opacity='.45' filter='url(%23n)' d='M0 0h220v220H0z'/%3E%3C/svg%3E"),linear-gradient(100deg,#ab413b,#df9187 22%,#f1b3a4 48%,#d47971 73%,#a53c37);box-shadow:0 2px 4px #56352c30,inset 0 1px #fff4dc44,inset 0 -1px #7a322b33}
+.track-line{border-color:#fff4d68f}
+.timing-marker{background:#43543b}
+.timing-marker span{background:#fff5d423;border-color:#4f5c41b0}
+.rhythm-note .art{filter:drop-shadow(0 1px 2px #5c332b40) drop-shadow(0 0 1px #fff4df)}
+@media(max-width:819px){main.gift-ready .instrument{transform:translateY(-57px)}.gift-tag{left:9%;top:46%;width:52%;padding:3.9cqw 2.7cqw 3.4cqw}.gift-tag .primary{min-height:36px}}
+
+/* Apple-red ink diffuses into powdered cream, like the reference print. */
+.gift-bands{filter:url(#giftGrain) drop-shadow(0 3px 6px #af484334)}
+.gift-tag .primary{background:#df5550}
+.gift-tag .primary:hover{background:#c74442}
+main .instrument{transition:transform 1.45s cubic-bezier(.3,.02,.3,1)}
+.gift-wrap.unwrapping .tail-left{animation:float-tail-left 1.95s cubic-bezier(.34,.04,.24,1) both}
+.gift-wrap.unwrapping .tail-right{animation:float-tail-right 2.05s .12s cubic-bezier(.34,.04,.24,1) both}
+.gift-wrap.unwrapping .loop-left{animation:float-loop-left 1.88s .08s ease-in-out both}
+.gift-wrap.unwrapping .loop-right{animation:float-loop-right 1.9s .08s ease-in-out both}
+.gift-wrap.unwrapping .knot{animation:float-knot 1.64s .08s ease-in-out both}
+.gift-wrap.unwrapping .band-left,.gift-wrap.unwrapping .band-right{animation:lift-band-soft 1.55s ease-in-out both}
+.gift-wrap.unwrapping .band-top{animation:float-band-top 2.15s .28s ease-in-out both}
+.gift-wrap.unwrapping .band-bottom{animation:float-band-bottom 2.2s .28s ease-in-out both}
+.gift-wrap.unwrapping .gift-tag{animation:card-float 1.78s .18s ease-in-out both}
+@keyframes float-tail-left{0%{transform:none}23%{transform:translate(-35px,12px) rotate(6deg) scaleX(1.1)}53%{transform:translate(-130px,-36px) rotate(-13deg) scaleX(1.18)}76%{transform:translate(-260px,-94px) rotate(12deg);opacity:.8}100%{transform:translate(-430px,-155px) rotate(-16deg) scaleX(1.4);opacity:0}}
+@keyframes float-tail-right{0%{transform:none}25%{transform:translate(12px,32px) rotate(-7deg) scaleY(1.15)}56%{transform:translate(44px,105px) rotate(10deg)}79%{transform:translate(110px,205px) rotate(-17deg);opacity:.76}100%{transform:translate(225px,375px) rotate(-28deg);opacity:0}}
+@keyframes float-loop-left{0%{transform:none}28%{transform:rotate(-8deg) scale(.84,1.08)}52%{transform:translate(-22px,-14px) rotate(9deg) scale(.57,1.12)}76%{transform:translate(-78px,-42px) rotate(-14deg) scale(.22,1.22);opacity:.86}100%{transform:translate(-270px,-110px) rotate(-24deg) scale(.08,1.3);opacity:0}}
+@keyframes float-loop-right{0%{transform:none}28%{transform:rotate(10deg) scale(1.08,.87)}52%{transform:translate(28px,4px) rotate(-9deg) scale(1,.53)}76%{transform:translate(105px,10px) rotate(15deg) scale(1.13,.16);opacity:.86}100%{transform:translate(300px,95px) rotate(28deg) scale(1.32,.06);opacity:0}}
+@keyframes float-knot{0%,16%{transform:none}50%{transform:rotate(-17deg) scale(.91,.82)}78%{transform:rotate(17deg) scale(.4,.65);opacity:.68}100%{transform:rotate(35deg) scale(.1);opacity:0}}
+@keyframes lift-band-soft{0%,60%{opacity:1}100%{opacity:0}}
+@keyframes float-band-top{0%{transform:none}25%{transform:translate(6px,-24px) rotate(3deg)}66%{transform:translate(85px,-220px) rotate(-8deg);opacity:.88}100%{transform:translate(165px,-550px) rotate(15deg);opacity:0}}
+@keyframes float-band-bottom{0%{transform:none}25%{transform:translate(-6px,24px) rotate(-3deg)}66%{transform:translate(-76px,225px) rotate(10deg);opacity:.88}100%{transform:translate(-145px,550px) rotate(-12deg);opacity:0}}
+@keyframes card-float{0%{transform:rotate(-8deg)}28%{transform:translate(-4%,4%) rotate(-13deg)}58%{transform:translate(-24%,18%) rotate(4deg);opacity:1}100%{transform:translate(-62%,80%) rotate(-22deg);opacity:0}}
+main.gift-opening.ribbon-revealing .controls{visibility:visible;opacity:var(--reveal-opacity,0);pointer-events:none}
+.ribbon-flight{filter:drop-shadow(0 1px 5px #f8e8cf44)}
+.rhythm-track{background-color:#f1e2c4;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.66' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 .57 0 0 0 0 .39 0 0 0 0 .23 .7 0 0 0 -.26'/%3E%3C/filter%3E%3Cpath opacity='.35' filter='url(%23n)' d='M0 0h220v220H0z'/%3E%3C/svg%3E"),linear-gradient(100deg,#e9d7b8,#f6e8d1 22%,#faf0db 48%,#f1e2c4 73%,#e9d6b7);border-radius:9px;box-shadow:0 1px 6px #6b654027}
+.track-line{border-color:#bcae8870}
+.rhythm-note .art{filter:drop-shadow(0 1px 2px #82664532)}
+
+body:has(main.gift-opening){overflow:clip}
+
+/* Warm, lightly inked paper tag; no punched-hole decoration. */
+.gift-tag::after{display:none}
+.gift-tag{
+ --tag-grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.68' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 .53 0 0 0 0 .39 0 0 0 0 .22 1.08 0 0 0 -.44'/%3E%3C/filter%3E%3Cpath opacity='.48' filter='url(%23n)' d='M0 0h180v180H0z'/%3E%3C/svg%3E");
+ background-color:#f7ecd6;
+ background-image:var(--tag-grain),radial-gradient(ellipse at 38% 35%,#fff9e8 0%,#f6e9d0 83%,#e9d8b9 100%);
+ background-size:180px 180px,100% 100%;
+ padding:4.4cqw 3.2cqw 3.9cqw;
+ border-radius:4px 6px 5px 4px;
+ box-shadow:1px 3px 5px #66502e38,0 0 1px #af986e66;
+}
+.gift-tag p{font-family:Georgia,serif;font-size:clamp(14px,3.3cqw,20px);line-height:1.27;margin:0 0 2.8cqw;color:#4a513b}
+.gift-tag .primary{background-image:var(--tag-grain),linear-gradient(130deg,#e4665c,#dc514c 70%,#cb514a);background-size:180px 180px,100% 100%;box-shadow:0 1px 1px #663b3430}
+@media(max-width:819px){.gift-tag{padding:4.2cqw 2.7cqw 4.1cqw}}
+
+/* The same olive paper, luminous at the middle like a softly inked halo. */
+body:has(main.gift-ready){--paper-glow-y:50%}
+body:has(#result:not([hidden])){--paper-glow-y:62%}
+.holiday-snow{mix-blend-mode:normal}
+.sugar-flake{background:radial-gradient(ellipse at 42% 42%,#fffef4 0 24%,#fffbe6c7 45%,#fffde66b 69%,transparent 91%);border-radius:47% 53% 41% 59%;box-shadow:none;filter:blur(var(--blur,.3px));animation-name:powder-drift}
+.sugar-flake.fine-dust{background:#fffff4;box-shadow:0 0 1px #fff8d388}
+.sugar-flake.sugar-puff{box-shadow:0 0 4px 1px #fff8d357;filter:blur(var(--blur,.5px))}
+.sugar-glitter{animation-name:glowing-drift;filter:drop-shadow(0 0 2px #fff8d7) drop-shadow(0 0 5px #fff4ce80)}
+.sugar-glitter::before{background:radial-gradient(ellipse,#fffef4 15%,#fff9e3 43%,#fff6d5b0 76%,#fff7d850 100%);clip-path:polygon(50% 0,60% 38%,100% 50%,60% 61%,50% 100%,39% 61%,0 50%,39% 38%);filter:blur(.35px)}
+.sugar-glitter.five-point::before{clip-path:polygon(50% 1%,63% 33%,98% 36%,72% 59%,81% 95%,50% 76%,18% 95%,26% 59%,1% 36%,37% 31%);}
+.sugar-glitter::after{content:"";position:absolute;inset:20%;border-radius:50%;background:#fffdf2a0;filter:blur(2px)}
+@keyframes powder-drift{0%{transform:translate3d(0,-18px,0) scale(.75);opacity:0}12%{opacity:var(--opacity)}45%{transform:translate3d(calc(var(--drift)*.35 - 10px),44vh,0) scale(1.03);opacity:calc(var(--opacity)*.75)}82%{opacity:var(--opacity)}100%{transform:translate3d(var(--drift),calc(100vh + 28px),0) scale(.78);opacity:0}}
+@keyframes glowing-drift{0%{transform:translate3d(0,-12px,0) rotate(var(--tilt)) scale(.4);opacity:0}16%{opacity:calc(var(--opacity)*.7)}32%{transform:translate3d(calc(var(--drift)*.3),30vh,0) rotate(7deg) scale(.8);opacity:var(--opacity)}46%{opacity:.22}62%{transform:translate3d(calc(var(--drift)*.75),61vh,0) rotate(-8deg) scale(1.02);opacity:var(--opacity)}80%{opacity:calc(var(--opacity)*.5)}100%{transform:translate3d(var(--drift),calc(100vh + 30px),0) rotate(var(--tilt)) scale(.55);opacity:0}}
+
+/* A whole tied ribbon releases into the continuous mesh, never individual strips. */
+.gift-wrap.unwrapping .gift-bands,.gift-wrap.unwrapping .gift-bow{animation:release-into-strip .57s .08s ease-in-out both}
+.gift-wrap.unwrapping .wrap-part{animation:none}
+@keyframes release-into-strip{0%,12%{opacity:1}100%{opacity:0}}
+.gift-tag .gift-greeting{font:normal clamp(20px,5cqw,35px)/1.09 Georgia,serif;letter-spacing:-.035em;margin:0 0 3cqw;color:#526045}
+.gift-tag .primary{padding:1.8cqw 3.6cqw;white-space:nowrap;font-size:clamp(12px,2.6cqw,16px)}
+
+/* Jingle Ink — letterforms traced from the hand-lettered alphabet. */
+@font-face{
+ font-family:"Jingle Ink";src:url("JingleInk-Regular.woff?v=1.1") format("woff");
+ font-style:normal;font-weight:400;font-display:swap;
+}
+body{font-family:"Jingle Ink",system-ui,sans-serif;font-synthesis:none}
+h1,.rhythm-heading h1,.result-panel h1,.result-score,.countdown,.gift-tag .gift-greeting{
+ font-family:"Jingle Ink",system-ui,sans-serif;font-weight:400;letter-spacing:.012em;
+}
+.primary,.secondary,.rhythm-bottom #feedback.success{font-weight:400}
+.gift-tag .gift-greeting{font-size:clamp(19px,4.8cqw,33px);line-height:1.18}
+.gift-tag .primary{font-size:clamp(11px,2.6cqw,16px);letter-spacing:.015em}
+.rhythm-heading h1{font-size:clamp(17px,3.4vw,25px);line-height:1.22}
+.rhythm-bottom #feedback{font-size:16px;line-height:1.35}
+.result-panel h1{line-height:1.15}
+@media(max-width:819px){
+ .rhythm-heading h1{font-size:clamp(15px,4.3vw,21px)}
+ .rhythm-bottom #feedback{font-size:14px}
+ .result-panel h1{font-size:clamp(25px,6.8vw,35px)}
+}
+
+/* Full-bleed ribbon lane, with the instruction and Start centered around it. */
+.rhythm-controls{max-width:660px}
+.rhythm-track{width:100vw;width:100dvw;margin-inline:calc(50% - 50vw);margin-inline:calc(50% - 50dvw);border-radius:0}
+.rhythm-heading{display:flex;align-items:center;justify-content:center;margin:0 0 10px;min-height:30px;text-align:center}
+.rhythm-heading #feedback{margin:0;min-height:0;font-size:18px;line-height:1.35;color:var(--sage-ink)}
+.rhythm-heading #feedback.error{color:#492218}
+.rhythm-heading #feedback.success{color:#233520;font-weight:400}
+.rhythm-bottom{justify-content:center}
+.rhythm-bottom .primary{min-width:128px}
+.cookie[data-type="biscotti"]{rotate:6deg!important}
+@media(max-width:819px){.rhythm-heading #feedback{font-size:15px}.rhythm-heading{min-height:28px}.rhythm-bottom .primary{min-width:110px}}
+
+/* Finale: a holiday greeting, performing tin, and a small score at the foot. */
+.result-footer{display:none}
+main:has(#result:not([hidden])){
+ justify-content:space-between;gap:14px;
+ padding-top:clamp(20px,4vh,46px);
+ padding-bottom:max(18px,env(safe-area-inset-bottom));
+}
+main:has(#result:not([hidden])) .instrument{max-width:min(640px,max(230px,calc(100svh - 285px)))}
+.result-panel{padding:0}
+.result-panel h1{font-size:clamp(30px,5.1vw,58px);line-height:1.1;margin:0 auto;max-width:none}
+.result-panel h1 span{display:block;font-size:clamp(40px,6.8vw,76px);line-height:1.04;white-space:nowrap}
+main:has(#result:not([hidden])) .result-footer{display:flex;flex-direction:column;align-items:center;gap:9px;width:100%;text-align:center}
+.result-footer .result-score{font-size:18px;line-height:1.3;letter-spacing:.02em;margin:0;color:var(--sage-ink);text-shadow:none}
+.result-footer .secondary{min-height:39px;border-radius:30px;padding:8px 22px;background:var(--sage-cream);color:var(--sage-ink);border-color:#e5dfc6}
+.result-footer .secondary:hover{background:#fffdf5}
+@media(max-width:819px){
+ .result-panel h1{font-size:clamp(25px,6.5vw,38px)}
+ .result-panel h1 span{font-size:clamp(32px,9vw,49px)}
+ .result-footer .result-score{font-size:16px}
+ main:has(#result:not([hidden])) .instrument{max-width:min(480px,calc(100svh - 235px))}
+}
+
+/* Larger, easier-to-recognize cookie tokens, keeping eighth-note spacing intact. */
+.rhythm-track{--token-size:54px}
+@media(max-width:819px){.rhythm-track{--token-size:44px}}
+
+/* The first tug is quick; the continuous ribbon's landing remains soft. */
+.gift-wrap.unwrapping .gift-bands,.gift-wrap.unwrapping .gift-bow{animation-duration:.38s;animation-delay:.02s}
+.gift-wrap.unwrapping .gift-tag{animation-duration:.92s;animation-delay:.06s}
+.gift-wrap.unwrapping .gift-string{animation-duration:.43s}
+
+/* A single airy sugar-and-star burst as the holiday greeting appears. */
+.holiday-burst{position:fixed;inset:0;overflow:hidden;z-index:21;pointer-events:none;isolation:isolate}
+.burst-glow,.burst-ray,.burst-particle{position:absolute;left:var(--cx);top:var(--cy);pointer-events:none;opacity:0;will-change:transform,opacity}
+.burst-glow{width:var(--glow-size);height:var(--glow-size);border-radius:50%;background:radial-gradient(ellipse,#fff5d338 0%,#fff8d933 33%,#fff3c521 56%,transparent 72%);animation:burst-glow .95s ease-out both}
+.burst-ray{width:var(--length);height:var(--dot);transform-origin:left center;background:radial-gradient(circle,#fffbe9 0 43%,#fff6d29c 50%,transparent 65%) left center / calc(var(--dot) * 2.5) 100% repeat-x;filter:drop-shadow(0 0 2px #fff8d5a0);animation:burst-ray 1s cubic-bezier(.13,.7,.24,1) var(--delay) both}
+.burst-particle{width:var(--size);height:var(--size);filter:drop-shadow(0 0 3px #fff7d888);animation:burst-particle var(--duration) cubic-bezier(.13,.73,.25,1) var(--delay) both}
+.burst-particle::before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at center,#fffdf4 5%,var(--ink) 44%,#fff6deac 84%);filter:blur(.25px)}
+.burst-glint::before{clip-path:polygon(50% 0,61% 37%,100% 50%,61% 63%,50% 100%,39% 63%,0 50%,39% 37%)}
+.burst-five::before{clip-path:polygon(50% 0,63% 33%,98% 36%,72% 59%,81% 95%,50% 76%,18% 95%,26% 59%,1% 36%,37% 31%)}
+.burst-dust::before{border-radius:44% 56% 43% 57%;filter:blur(.45px)}
+.burst-bright{filter:drop-shadow(0 0 4px #fffdf4) drop-shadow(0 0 9px #fff4d5ad)}
+@keyframes burst-glow{
+ 0%{opacity:0;transform:translate(-50%,-50%) scale(.55)}
+ 25%{opacity:1}
+ 100%{opacity:0;transform:translate(-50%,-50%) scale(1.42)}
+}
+@keyframes burst-ray{
+ 0%{opacity:0;transform:rotate(var(--angle)) translateX(var(--begin)) scaleX(.1)}
+ 20%{opacity:.9}
+ 54%{opacity:.8}
+ 100%{opacity:0;transform:rotate(var(--angle)) translateX(var(--end)) scaleX(1.25)}
+}
+@keyframes burst-particle{
+ 0%{opacity:0;transform:translate(-50%,-50%) translate(var(--x0),var(--y0)) rotate(var(--tilt)) scale(.16)}
+ 20%{opacity:1;transform:translate(-50%,-50%) translate(calc(var(--x1)*.52),calc(var(--y1)*.52)) rotate(var(--tilt)) scale(1.12)}
+ 52%{opacity:.95}
+ 100%{opacity:0;transform:translate(-50%,-50%) translate(var(--x1),var(--y1)) rotate(var(--spin)) scale(.45)}
+}
+@media(prefers-reduced-motion:reduce){.holiday-burst{display:none!important}}
+
+/* Keep the greeting and score together; give the replay button a generous target. */
+.result-panel .result-score{font-size:18px;line-height:1.35;letter-spacing:.02em;margin:10px auto 0;color:var(--sage-ink);text-shadow:none}
+.result-footer .secondary{min-height:53px;min-width:190px;padding:13px 32px;font-size:19px}
+main:has(#result:not([hidden])) .instrument{max-width:min(640px,max(230px,calc(100svh - 315px)))}
+@media(max-width:819px){
+ .result-panel .result-score{font-size:16px;margin-top:7px}
+ .result-footer .secondary{min-height:49px;min-width:172px;font-size:17px}
+ main:has(#result:not([hidden])) .instrument{max-width:min(480px,calc(100svh - 255px))}
+}
+
+/* Riso ink on the ribbon lane: feathered borders and soft tonal transitions.
+   The print is layered separately from the crisp, playable cookie shapes. */
+.rhythm-track{background:transparent;box-shadow:none;border:none}
+.rhythm-track::before,.rhythm-track::after{
+ content:"";position:absolute;inset:0;pointer-events:none;z-index:0;
+ -webkit-mask-image:linear-gradient(to bottom,transparent,#000 9%,#000 91%,transparent);
+ mask-image:linear-gradient(to bottom,transparent,#000 9%,#000 91%,transparent);
+}
+.rhythm-track::before{
+ background:linear-gradient(90deg,#d9c9a9 0%,#f2e0be 20%,#f9edce 48%,#ebdabc 72%,#d7c6a9 100%);
+ filter:blur(1.5px);
+}
+.rhythm-track::after{
+ background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='ink' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.76' numOctaves='3' stitchTiles='stitch' result='grain'/%3E%3CfeColorMatrix in='grain' type='matrix' values='0 0 0 0 .37 0 0 0 0 .28 0 0 0 0 .18 1.8 0 0 0 -.55'/%3E%3C/filter%3E%3Cpath filter='url(%23ink)' d='M0 0h180v180H0z'/%3E%3C/svg%3E");
+ background-size:180px 180px;opacity:.72;mix-blend-mode:multiply;
+}
+.track-line{z-index:1;border-color:#a99d7890}
+
+/* A gentler printed ribbon and slightly larger cookie symbols. */
+.rhythm-track::after{opacity:.32}
+.rhythm-track{--token-size:60px}
+@media(max-width:819px){.rhythm-track{--token-size:50px}}
+
+/* More expressive holiday title, with a compact greeting-to-tin grouping. */
+main:has(#result:not([hidden])){justify-content:flex-start;gap:10px;padding-top:clamp(18px,3vh,34px)}
+.result-panel h1 span{font-size:clamp(45px,8.7vw,94px)}
+.result-panel .result-score{margin-top:6px}
+main:has(#result:not([hidden])) .result-footer{margin-top:auto}
+@media(max-width:819px){
+ .result-panel h1 span{font-size:clamp(36px,11vw,60px)}
+ main:has(#result:not([hidden])){gap:7px;padding-top:18px}
+ .result-panel .result-score{margin-top:4px}
+}
+
+/* Flat printed gift wrapping and holiday typography, without cast shadows. */
+.gift-bands,.gift-bow{filter:url(#giftGrain)}
+.gift-card,.ribbon-flight{filter:none}
+.gift-tag,.gift-tag .primary{box-shadow:none;text-shadow:none}
+#result,#result *,#resultFooter,#resultFooter *{text-shadow:none}
+
+/* Quiet, overprinted asterisks fade into the olive paper like scattered ink. */
+body{isolation:isolate}
+.paper-stars{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:-1}
+.paper-star-filters{position:absolute;pointer-events:none}
+.paper-stars i{
+ position:absolute;left:var(--x);top:var(--y);width:var(--size);aspect-ratio:1;
+ transform:translate(-50%,-50%) rotate(var(--tilt));opacity:var(--ink-opacity);
+ color:var(--star-ink);filter:url(#paperStarInk);
+}
+.paper-stars i::before{
+ content:"";display:block;width:100%;height:100%;background:currentColor;
+ clip-path:polygon(42% 0%,58% 0%,58% 37%,94% 25%,100% 41%,65% 53%,88% 83%,75% 94%,50% 64%,25% 94%,12% 83%,35% 53%,0% 41%,6% 25%,42% 37%);
+}
+.paper-stars i:nth-of-type(1){--x:5%;--y:12%;--size:clamp(100px,19vw,270px);--tilt:15deg;--star-ink:#4b6446;--ink-opacity:.36}
+.paper-stars i:nth-of-type(2){--x:92%;--y:11%;--size:clamp(110px,21vw,300px);--tilt:-18deg;--star-ink:#f5e6bc;--ink-opacity:.54}
+.paper-stars i:nth-of-type(3){--x:3%;--y:64%;--size:clamp(85px,15vw,210px);--tilt:-24deg;--star-ink:#eee0b1;--ink-opacity:.49}
+.paper-stars i:nth-of-type(4){--x:94%;--y:58%;--size:clamp(90px,18vw,245px);--tilt:22deg;--star-ink:#4b6142;--ink-opacity:.33}
+.paper-stars i:nth-of-type(5){--x:16%;--y:99%;--size:clamp(95px,17vw,240px);--tilt:13deg;--star-ink:#506647;--ink-opacity:.28}
+.paper-stars i:nth-of-type(6){--x:85%;--y:94%;--size:clamp(65px,10vw,145px);--tilt:-13deg;--star-ink:#fff0ce;--ink-opacity:.58}
+@media(max-width:819px){
+ .paper-stars i:nth-of-type(1){--x:0%;--y:9%}
+ .paper-stars i:nth-of-type(2){--x:100%;--y:14%}
+ .paper-stars i:nth-of-type(3){--x:-4%;--y:67%}
+ .paper-stars i:nth-of-type(4){--x:103%;--y:64%}
+ .paper-stars i:nth-of-type(5){--x:8%;--y:99%}
+ .paper-stars i:nth-of-type(6){--x:94%;--y:94%}
+}
+
+/* Faded print stock: feather the paper only, and soften the printed letterforms. */
+.gift-tag{
+ background:transparent;
+ isolation:isolate;
+}
+.gift-tag::before{
+ content:"";position:absolute;inset:0;border-radius:inherit;z-index:-1;pointer-events:none;
+ background-image:var(--tag-grain),radial-gradient(ellipse at 42% 38%,#fff9e8 0%,#f5ead0 66%,#eee1c4 100%);
+ background-size:180px 180px,100% 100%;
+ filter:url(#fadedTagInk);
+ opacity:.96;
+}
+.gift-tag .gift-greeting{color:#59644f}
+.gift-tag .gift-greeting,#feedback,#result h1,#resultScore,#countdown,.music-spark{
+ filter:blur(.42px);
+}
+button:not(.cookie){filter:blur(.42px)}
+button:not(.cookie):focus-visible{filter:none}
+
+/* Oversized cropped ink stars, with generous breathing room around the tin. */
+.paper-stars i:nth-of-type(1){--x:4%;--y:27%;--size:clamp(410px,64vw,920px);--tilt:15deg;--ink-opacity:.32}
+.paper-stars i:nth-of-type(2){--x:92%;--y:3%;--size:clamp(430px,61vw,900px);--tilt:-18deg;--ink-opacity:.50}
+.paper-stars i:nth-of-type(3){--x:9%;--y:103%;--size:clamp(430px,66vw,980px);--tilt:-24deg;--ink-opacity:.43}
+.paper-stars i:nth-of-type(4){--x:96%;--y:78%;--size:clamp(390px,59vw,860px);--tilt:22deg;--ink-opacity:.34}
+.paper-stars i:nth-of-type(n+5){display:none}
+@media(max-width:819px){
+ .paper-stars i:nth-of-type(1){--x:-13%;--y:23%;--size:clamp(300px,105vw,640px)}
+ .paper-stars i:nth-of-type(2){--x:108%;--y:2%;--size:clamp(300px,100vw,640px)}
+ .paper-stars i:nth-of-type(3){--x:-12%;--y:105%;--size:clamp(320px,110vw,660px)}
+ .paper-stars i:nth-of-type(4){--x:108%;--y:77%;--size:clamp(290px,96vw,600px)}
+}
+
+/* Mobile-first sizing, low-cost motion, and reliable touch targets. */
+html{min-height:100%;overscroll-behavior-x:none}
+body{overflow-x:hidden}
+button{touch-action:manipulation}
+.cookie.playing .art,.cookie.previewing .art{will-change:transform;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+@media(max-width:819px){
+ main{width:100%;min-height:100vh;min-height:100svh;gap:12px;padding:max(16px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));}
+ main.gift-ready .controls{position:absolute;left:50%;transform:translateX(-50%);top:max(16px,env(safe-area-inset-top));width:calc(100% - 24px)}
+ main.gift-ready .instrument{transform:none;max-width:min(560px,calc(100svh - 50px))}
+ main:not(.gift-ready) .instrument{max-width:min(520px, max(240px,calc(100svh - 210px)))}
+ .rhythm-track{height:clamp(68px,10svh,84px);--token-size:clamp(40px,12vw,50px)}
+ .rhythm-heading #feedback{font-size:clamp(13px,3.8vw,16px);min-height:2.6em;display:grid;place-content:center}
+ .rhythm-bottom{margin-top:8px}
+ .rhythm-bottom .primary{min-height:44px;min-width:132px}
+ .gift-tag .primary{min-height:44px;font-size:clamp(11px,3.1vw,15px);padding:8px 12px}
+ .gift-tag{width:54%;padding:4cqw 2.7cqw}
+ .gift-tag .gift-greeting{font-size:clamp(16px,4.8cqw,28px)}
+ main:has(#result:not([hidden])){padding-top:max(18px,env(safe-area-inset-top));gap:8px}
+ main:has(#result:not([hidden])) .instrument{max-width:min(520px,max(220px,calc(100svh - 220px)))}
+ .result-panel h1 span{font-size:clamp(31px,10.8vw,65px)}
+ .result-footer .secondary{min-height:48px}
+ /* Animating SVG turbulence every frame is costly on iOS. Keep soft colour and a
+    single continuous mesh, but use a lightweight blur during the moving phase. */
+ #flightPath{filter:none}
+ .ribbon-flight{filter:blur(1px)}
+ .sugar-glitter,.burst-particle,.burst-ray{filter:none}
+ .sugar-flake,.sugar-glitter,.burst-particle,.burst-ray{will-change:transform,opacity}
+}
+@media(max-width:819px) and (max-height:560px) and (orientation:landscape){
+ main{min-height:100svh;justify-content:flex-start}
+ main.gift-ready{justify-content:center}
+ main.gift-ready .instrument{max-width:min(80vw,calc(100svh - 36px))}
+ main:not(.gift-ready) .instrument{max-width:min(60vw,330px)}
+ main:has(#result:not([hidden])) .instrument{max-width:min(60vw,320px)}
+}
+/* Respect Reduce Motion without making musical feedback disappear altogether. */
+@media(prefers-reduced-motion:reduce){
+ .cookie.playing .art,.cookie.previewing .art{animation:quiet-note .42s ease-out both!important}
+ .gift-wrap.unwrapping{animation:quiet-unwrap .22s ease-out both!important}
+ .sugar-flake,.sugar-glitter{animation:quiet-sparkle 3s ease-in-out infinite alternate!important}
+ .holiday-snow .sugar-flake{top:var(--rest-y,50%)}
+ .holiday-snow .sugar-glitter{top:var(--rest-y,50%)}
+}
+@keyframes quiet-note{0%,100%{opacity:1}40%{opacity:.7;filter:brightness(1.2)}}
+@keyframes quiet-unwrap{from{opacity:1}to{opacity:0}}
+@keyframes quiet-sparkle{from{opacity:0}to{opacity:var(--opacity,.7)}}
+
+/* Falling cookie rhythm: the tin itself is the destination, with no horizontal lane. */
+#fallEntry{height:8px;width:100%;pointer-events:none}
+#countdown{display:none!important}
+main.gift-ready .controls{position:absolute;top:16px;left:50%;transform:translateX(-50%);width:calc(100% - 24px)}
+main.gift-ready .instrument{transform:none}
+main.gift-ready .fall-actions,main:has(#result:not([hidden])) .fall-actions{display:none}
+main.gift-opening .fall-actions{visibility:hidden;pointer-events:none}
+main:not(.gift-ready):not(:has(#result:not([hidden]))){justify-content:flex-end;gap:48px}
+main:not(.gift-ready):not(:has(#result:not([hidden]))) .controls{margin-bottom:0}
+main:not(.gift-ready):not(:has(#result:not([hidden]))) .instrument{max-width:min(640px,max(230px,calc(100svh - 245px)))}
+main:not(.gift-ready) .rhythm-heading{margin:0;min-height:34px}
+.fall-actions{display:flex;flex:none;align-items:center;justify-content:center;width:100%;margin:0}
+.fall-actions .primary{min-height:46px;min-width:144px}
+.fall-stream{position:fixed;inset:0;z-index:16;pointer-events:none;overflow:hidden;clip-path:inset(var(--fall-clip,0px) 0 0 0)}
+.fall-note{position:absolute;top:0;left:0;pointer-events:none;will-change:transform;transform-origin:center;isolation:isolate}
+.fall-note .art{z-index:1;filter:drop-shadow(0 0 2px #fff8de) drop-shadow(0 2px 2px #66492680)}
+.fall-note::before{content:"";position:absolute;inset:3%;border-radius:50%;background:#fff5d82b;filter:blur(5px)}
+.fall-note.near .art{filter:drop-shadow(0 0 5px #fff9ce) drop-shadow(0 1px 2px #d6984c)}
+.cookie.landing-ready .art{filter:brightness(1.13) drop-shadow(0 0 5px #fff8cc) drop-shadow(0 0 9px #ffef9b)}
+.cookie.landing-ready::after,.cookie.landing-good::after,.cookie.landing-miss::after{
+ content:"";position:absolute;inset:6%;border-radius:50%;pointer-events:none;
+ border:2px dashed #fff5c8;box-shadow:0 0 9px #fff2ba66;z-index:3;
+}
+.cookie.landing-good::after{border:2px solid #fff8d8;animation:landing-flash .45s ease-out both}
+.cookie.landing-miss::after{border:2px dashed #b85844;box-shadow:none;animation:landing-flash .45s ease-out both}
+@keyframes landing-flash{from{opacity:1;transform:scale(.94)}to{opacity:0;transform:scale(1.12)}}
+@media(max-width:819px){
+ main:not(.gift-ready):not(:has(#result:not([hidden]))) .instrument{max-width:min(520px,max(230px,calc(100svh - 210px)))}
+ main:not(.gift-ready):not(:has(#result:not([hidden]))){gap:30px}
+ .fall-actions .primary{min-height:44px;min-width:144px}
+ .cookie.landing-ready .art{filter:brightness(1.12) drop-shadow(0 0 4px #fff7b6)}
+}
+@media(max-width:819px) and (max-height:560px) and (orientation:landscape){
+ main:not(.gift-ready):not(:has(#result:not([hidden]))){gap:12px}
+ main:not(.gift-ready):not(:has(#result:not([hidden]))) .instrument{max-width:min(46vw,calc(100svh - 128px))}
+}
+.fall-actions .primary.stop,.fall-actions .primary.stop:hover,.fall-actions .primary.stop:active{background:var(--sage-cream);color:var(--sage-ink);border-color:#e5dfc6}
+
+/* Larger falling treats, a printed count-in on the tin, and shape-only feedback. */
+.fall-actions{margin:6px auto 0}
+#countdown:not([hidden]){
+ display:block!important;position:absolute;z-index:12;left:50%;top:6%;
+ transform:translateX(-50%);pointer-events:none;line-height:1;
+ font:400 clamp(56px,12vw,100px)/1 "Jingle Ink",system-ui,sans-serif;
+ color:#344530;-webkit-text-stroke:.65px #fdf4d8;filter:blur(.35px);
+}
+.fall-note::before,.cookie.landing-ready::after,.cookie.landing-good::after,.cookie.landing-miss::after{display:none!important;content:none!important}
+.cookie.landing-ready .art{scale:1.065;filter:brightness(1.09) drop-shadow(0 0 4px #fff2b6)}
+.fall-note.near .art{filter:brightness(1.03) drop-shadow(0 0 3px #fff3c2) drop-shadow(0 2px 2px #8c5e3866)}
+.fall-note.poof-hit .art{animation:cookie-merge .38s cubic-bezier(.32,.06,.3,1) both}
+.fall-note.tumble-miss .art{animation:cookie-tumble .47s cubic-bezier(.35,.02,.65,1) both}
+.landing-crumb{
+ position:absolute;z-index:3;left:50%;top:50%;width:var(--crumb-size);height:var(--crumb-size);border-radius:45%;
+ background:var(--crumb-ink);filter:blur(.35px);pointer-events:none;
+ animation:cookie-crumb .38s var(--crumb-delay) ease-out both;
+}
+@keyframes cookie-merge{
+ 0%{transform:translate(-50%,-50%) scale(1.25);opacity:1}
+ 24%{transform:translate(-50%,-50%) scale(1.45);opacity:.95}
+ 65%{transform:translate(-50%,-50%) scale(.7);opacity:.28;filter:blur(2px)}
+ 100%{transform:translate(-50%,-50%) scale(.28);opacity:0;filter:blur(4px)}
+}
+@keyframes cookie-crumb{
+ 0%{transform:translate(-50%,-50%) scale(.25);opacity:0}
+ 18%{opacity:1}
+ 100%{transform:translate(calc(-50% + var(--crumb-x)),calc(-50% + var(--crumb-y))) scale(.24);opacity:0}
+}
+@keyframes cookie-tumble{
+ 0%{transform:translate(-50%,-50%) scale(1.25);opacity:1}
+ 22%{transform:translate(calc(-50% + var(--miss-x)*.23),-68%) rotate(calc(var(--miss-turn)*.35)) scale(1.04);opacity:.92}
+ 100%{transform:translate(calc(-50% + var(--miss-x)),calc(-50% + var(--miss-y))) rotate(var(--miss-turn)) scale(.65);opacity:0;filter:blur(1.5px) saturate(.55)}
+}
+@media(prefers-reduced-motion:reduce){
+ .fall-note.poof-hit .art,.fall-note.tumble-miss .art{animation:quiet-landing .3s ease-out both!important}
+ .landing-crumb{display:none}
+}
+@keyframes quiet-landing{from{opacity:1}to{opacity:0}}
+
+/* Two-line instructions, with the restart control above live rhythm feedback. */
+#gameUI{display:flex;flex-direction:column}
+#gameUI .rhythm-heading{flex-direction:column;gap:3px}
+#soundHint{font-size:18px;line-height:1.35;margin:0;text-align:center;color:var(--sage-ink)}
+#gameUI:has(.stop) #soundHint{display:none}
+#gameUI:has(.stop) .fall-actions{order:-1;margin:0 auto 8px;position:relative;z-index:17}
+@media(max-width:819px){#soundHint{font-size:clamp(13px,3.8vw,16px)}}
+
+/* More legible instruction card and breathing room below the open tin. */
+#gameUI .rhythm-heading{gap:5px}
+#gameUI #soundHint,#gameUI .rhythm-heading #feedback{font-size:22px;line-height:1.3}
+#gameUI:not(:has(.stop)) .fall-actions{margin-top:16px}
+main:not(.gift-ready):not(:has(#result:not([hidden]))){padding-bottom:max(56px,env(safe-area-inset-bottom))}
+main:not(.gift-ready):not(:has(#result:not([hidden]))) .instrument{max-width:min(640px,max(230px,calc(100svh - 290px)))}
+@media(max-width:819px){
+ #gameUI #soundHint,#gameUI .rhythm-heading #feedback{font-size:clamp(16px,4.5vw,20px);min-height:0}
+ #gameUI:not(:has(.stop)) .fall-actions{margin-top:14px}
+ main:not(.gift-ready):not(:has(#result:not([hidden]))){padding-bottom:max(34px,env(safe-area-inset-bottom))}
+ main:not(.gift-ready):not(:has(#result:not([hidden]))) .instrument{max-width:min(520px,max(230px,calc(100svh - 250px)))}
+}
+@media(max-width:819px) and (max-height:560px) and (orientation:landscape){
+ main:not(.gift-ready):not(:has(#result:not([hidden]))){padding-bottom:max(20px,env(safe-area-inset-bottom))}
+ main:not(.gift-ready):not(:has(#result:not([hidden]))) .instrument{max-width:min(46vw,calc(100svh - 178px))}
+}
+
+/* During play the clear entry area leads down to the tin, with Restart at the foot. */
+main:has(#gameUI:not([hidden]) #start.stop){gap:8px;padding-bottom:max(82px,calc(env(safe-area-inset-bottom) + 66px))}
+main:has(#gameUI:not([hidden]) #start.stop) .instrument{max-width:min(640px,max(230px,calc(100svh - 190px)))}
+#gameUI:has(.stop) .fall-actions{position:fixed;left:50%;bottom:max(16px,env(safe-area-inset-bottom));transform:translateX(-50%);width:auto;margin:0;z-index:20}
+#gameUI:has(.stop) .rhythm-heading{height:54px;min-height:54px;justify-content:flex-end}
+#gameUI:has(.stop) #feedback{margin:0;text-align:center;min-height:0}
+#gameUI:has(.stop) #fallEntry{height:0}
+#feedback.feedback-flash{animation:rhythm-message .52s ease-out both}
+#feedback.feedback-exit{animation:rhythm-message-exit .09s ease-out both}
+@keyframes rhythm-message{0%{opacity:0}15%{opacity:1}52%{opacity:1}100%{opacity:0}}
+@keyframes rhythm-message-exit{from{opacity:1}to{opacity:0}}
+#countdown:not([hidden]){display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:8px;top:48%;transform:translate(-50%,-50%);width:92%;text-align:center}
+#countdownLabel{font-size:clamp(24px,4.5vw,35px);line-height:1.1;-webkit-text-stroke:.55px #fdf4d8}
+#countdownNumber{font-size:clamp(68px,15vw,112px);line-height:1}
+@media(max-width:819px){
+ main:has(#gameUI:not([hidden]) #start.stop){gap:6px;padding-bottom:max(76px,calc(env(safe-area-inset-bottom) + 60px))}
+ main:has(#gameUI:not([hidden]) #start.stop) .instrument{max-width:min(520px,max(210px,calc(100svh - 175px)))}
+ #gameUI:has(.stop) .rhythm-heading{height:48px;min-height:48px}
+ #countdownLabel{font-size:clamp(20px,5.5vw,30px)}
+}
+@media(max-width:819px) and (max-height:560px) and (orientation:landscape){
+ main:has(#gameUI:not([hidden]) #start.stop) .instrument{max-width:min(46vw,calc(100svh - 150px))}
+}
+
+
+/* Keep the printed stock texture, but make the mobile gift greeting and CTA crisp. */
+@media(max-width:819px),(pointer:coarse){
+ .gift-tag::before{filter:none;opacity:1}
+ .gift-tag .gift-greeting,.gift-tag .primary{filter:none}
+ .gift-tag .gift-greeting{color:#425138}
+ .gift-tag .primary{color:#fff9e6}
+}
+
+
+/* An elevated play position, with smooth stage-to-stage motion handled by the tin glide. */
+main .instrument{transition:none;transform-origin:top left}
+main:has(#gameUI:not([hidden]) #start.stop){padding-bottom:max(120px,calc(env(safe-area-inset-bottom) + 104px))}
+main:has(#gameUI:not([hidden]) #start.stop) .instrument{max-width:min(640px,max(230px,calc(100svh - 225px)))}
+@media(max-width:819px){
+ main:has(#gameUI:not([hidden]) #start.stop){padding-bottom:max(100px,calc(env(safe-area-inset-bottom) + 84px))}
+ main:has(#gameUI:not([hidden]) #start.stop) .instrument{max-width:min(520px,max(210px,calc(100svh - 200px)))}
+}
+@media(max-width:819px) and (max-height:560px) and (orientation:landscape){
+ main:has(#gameUI:not([hidden]) #start.stop){padding-bottom:max(86px,calc(env(safe-area-inset-bottom) + 70px))}
+ main:has(#gameUI:not([hidden]) #start.stop) .instrument{max-width:min(46vw,calc(100svh - 165px))}
+}
+
+
+/* The ribbon stays on the tin. The ears tighten as the loose ends extend and the ink fades. */
+.gift-ribbon{transform-box:view-box;transform-origin:63% 38%}
+.gift-wrap.unwrapping .gift-ribbon{animation:quick-ribbon-release .82s ease-in-out both}
+.gift-wrap.unwrapping .gift-bands,.gift-wrap.unwrapping .gift-bow{animation:none}
+.gift-wrap.unwrapping .gift-string{animation:quick-string-release .38s ease-out both}
+.gift-wrap.unwrapping .loop-left,.gift-wrap.unwrapping .loop-right{
+ animation:quick-bow-shrink .72s cubic-bezier(.30,.12,.22,1) both;transform-origin:55% 48%;
+}
+.gift-wrap.unwrapping .tail-left{
+ animation:quick-tail-lengthen-left .72s cubic-bezier(.30,.12,.22,1) both;transform-origin:55% 48%;
+}
+.gift-wrap.unwrapping .tail-right{
+ animation:quick-tail-lengthen-right .72s cubic-bezier(.30,.12,.22,1) both;transform-origin:55% 48%;
+}
+.gift-wrap.unwrapping .gift-tag{animation:quick-card-release .62s .04s ease-out both}
+@keyframes quick-ribbon-release{
+ 0%{transform:none;opacity:1}
+ 20%{transform:none;opacity:.92}
+ 58%{transform:none;opacity:.48}
+ 100%{transform:none;opacity:0}
+}
+@keyframes quick-bow-shrink{
+ 0%{transform:scale(1)}
+ 100%{transform:scale(.32,.36)}
+}
+@keyframes quick-tail-lengthen-left{
+ 0%{transform:scale(1)}
+ 100%{transform:scale(1.40,1)}
+}
+@keyframes quick-tail-lengthen-right{
+ 0%{transform:scale(1)}
+ 100%{transform:scale(1.03,1.48)}
+}
+@keyframes quick-string-release{0%,30%{opacity:1}100%{opacity:0}}
+@keyframes quick-card-release{0%{transform:rotate(-8deg);opacity:1}30%{transform:translate(-3%,4%) rotate(-12deg);opacity:1}100%{transform:translate(-32%,32%) rotate(-18deg);opacity:0}}
+@media(prefers-reduced-motion:reduce){
+ .gift-wrap.unwrapping .gift-ribbon,.gift-wrap.unwrapping .gift-tag,.gift-wrap.unwrapping .gift-string{animation:quiet-unwrap .22s ease-out both!important}
+ .gift-wrap.unwrapping .loop-left,.gift-wrap.unwrapping .loop-right,.gift-wrap.unwrapping .tail-left,.gift-wrap.unwrapping .tail-right{animation:none!important}
+}
+
+/* Tactile, low-cost gameplay feedback. Use transform/opacity, not animated filters. */
+#keys,.cookie{touch-action:none;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
+.cookie{transition:none}
+.cookie .art{transition:scale .12s ease-out}
+.cookie.anticipate:not(.landing-good):not(.landing-perfect) .art{scale:1.075}
+.cookie.landing-good,.cookie.landing-perfect{z-index:10}
+.cookie.landing-good .art,.cookie.landing-perfect .art{
+ scale:1;animation:match-bounce .34s cubic-bezier(.18,.65,.32,1) both;will-change:transform;
+}
+.cookie.tap-press .art{animation:tap-bounce .19s ease-out both}
+@keyframes tap-bounce{0%{transform:translate(-50%,-50%) scale(.93,.91)}54%{transform:translate(-50%,-54%) scale(1.045,1.02)}100%{transform:translate(-50%,-50%) scale(1)}}
+@keyframes match-bounce{
+ 0%{transform:translate(-50%,-50%) scale(.88,.84)}
+ 30%{transform:translate(-50%,-56%) scale(1.13,1.08)}
+ 58%{transform:translate(-50%,-49%) scale(.98,.98)}
+ 100%{transform:translate(-50%,-50%) scale(1)}
+}
+.fall-note.poof-hit .art{animation:match-merge .31s cubic-bezier(.18,.68,.37,1) both;filter:none}
+@keyframes match-merge{
+ 0%{transform:translate(-50%,-50%) scale(1.18);opacity:1}
+ 22%{transform:translate(-50%,-50%) scale(1.31,1.24);opacity:.9}
+ 62%{transform:translate(-50%,-50%) scale(.72,.58);opacity:.58}
+ 100%{transform:translate(-50%,-50%) scale(.25);opacity:0}
+}
+.fall-note.poof-perfect::after{
+ content:"";position:absolute;inset:-25%;border-radius:50%;z-index:0;
+ background:radial-gradient(ellipse,#fff5c8a8 0%,#ffe9a965 30%,#fff0b000 70%);
+ animation:match-halo .38s ease-out both;pointer-events:none;
+}
+@keyframes match-halo{0%{opacity:0;transform:scale(.65)}25%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1.35)}}
+.landing-crumb{filter:none;animation-duration:.36s}
+.landing-star{border-radius:0;clip-path:polygon(50% 0,60% 35%,99% 40%,70% 63%,80% 98%,50% 77%,20% 98%,30% 63%,1% 40%,40% 35%);animation-duration:.4s}
+.fall-note.crumb-miss .art{animation:miss-crumble .35s ease-out both;filter:none}
+.fall-note.crumb-miss .landing-crumb{background:#d99a5c;opacity:.7;animation-duration:.3s}
+@keyframes miss-crumble{
+ 0%{transform:translate(-50%,-50%) scale(1.12);opacity:.76}
+ 45%{transform:translate(-50%,-42%) rotate(var(--miss-turn)) scale(.78);opacity:.43}
+ 100%{transform:translate(calc(-50% + var(--miss-x)),calc(-50% + var(--miss-y))) rotate(var(--miss-turn)) scale(.25);opacity:0}
+}
+.streak-sparkles{position:absolute;width:1px;height:1px;pointer-events:none;z-index:4}
+.streak-sparkles .landing-crumb{animation-duration:.52s}
+#gameUI:has(.stop) #feedback.success{font-size:clamp(12px,3.5vw,16px);animation-duration:.38s}
+@media(max-width:819px),(pointer:coarse){
+ .fall-note .art,.fall-note.near .art,.cookie.landing-ready .art,.cookie.anticipate .art{filter:none}
+ .cookie.landing-good .art,.cookie.landing-perfect .art,.cookie.tap-press .art{filter:none}
+ .paper-stars{contain:paint;transform:translateZ(0)}
+ #gameUI:has(.stop) #feedback{filter:none}
+}
+@media(prefers-reduced-motion:reduce){
+ .cookie.landing-good .art,.cookie.landing-perfect .art,.cookie.tap-press .art,.fall-note.poof-hit .art,.fall-note.crumb-miss .art{animation:quiet-landing .2s ease-out both!important}
+ .fall-note.poof-perfect::after,.streak-sparkles,.landing-crumb{display:none}
+ .cookie.anticipate .art{scale:1}
+}
+@media(prefers-reduced-motion:reduce){
+ .cookie.landing-good .art,.cookie.landing-perfect .art,.cookie.tap-press .art{animation:quiet-note .25s ease-out both!important}
+}
+
+/* The ribbon reveals a lined, empty tin; the treats fall in with a quick stagger. */
+main.gift-opening #keys .cookie{animation:unpack-cookies .82s ease-in-out both}
+@keyframes unpack-cookies{0%,20%{opacity:1}100%{opacity:0}}
+main.gift-packing .controls{visibility:hidden;pointer-events:none}
+main.gift-packing .fall-actions{visibility:hidden;pointer-events:none}
+main.gift-packing #keys .cookie{
+ animation:pack-cookie-drop .76s var(--pack-delay,180ms) both;
+ pointer-events:none;
+}
+@keyframes pack-cookie-drop{
+ 0%{opacity:1;transform:translate3d(0,-105vh,0) scale(.99);animation-timing-function:cubic-bezier(.35,.05,.32,1)}
+ 83%{opacity:1;transform:translate3d(0,0,0) scale(1.025,.975);animation-timing-function:cubic-bezier(.15,.75,.4,1)}
+ 93%{opacity:1;transform:translate3d(0,-4px,0) scale(.995,1.005);animation-timing-function:ease-in-out}
+ 100%{opacity:1;transform:translate3d(0,0,0) scale(1)}
+}
+#gameUI:not(:has(.stop)) #soundHint{font-size:clamp(24px,3.1vw,34px);line-height:1.12;max-width:100%;text-wrap:balance}
+#gameUI:not(:has(.stop)) .rhythm-heading #feedback{font-size:clamp(16px,1.7vw,19px);line-height:1.28;white-space:pre-line}
+#gameUI:not(:has(.stop)) .rhythm-heading{gap:10px}
+main:not(.gift-ready):not(:has(#result:not([hidden]))):not(:has(#start.stop)) .instrument{max-width:min(640px,max(200px,calc(100svh - 350px)))}
+@media(max-width:819px){
+ #gameUI:not(:has(.stop)) #soundHint{font-size:clamp(19px,5.6vw,25px)}
+ #gameUI:not(:has(.stop)) .rhythm-heading #feedback{font-size:clamp(14px,3.9vw,18px)}
+ main:not(.gift-ready):not(:has(#result:not([hidden]))):not(:has(#start.stop)) .instrument{max-width:min(520px,max(190px,calc(100svh - 330px)))}
+}
+@media(max-width:819px) and (max-height:560px) and (orientation:landscape){
+ main:not(.gift-ready):not(:has(#result:not([hidden]))):not(:has(#start.stop)) .instrument{max-width:min(46vw,max(140px,calc(100svh - 216px)))}
+ #gameUI:not(:has(.stop)) #soundHint{font-size:18px}
+ #gameUI:not(:has(.stop)) .rhythm-heading #feedback{font-size:13px}
+}
+@media(prefers-reduced-motion:reduce){
+ main.gift-opening #keys .cookie,main.gift-packing #keys .cookie{animation:none!important}
+}
+
+/* Small irregular placements give the packed tin a hand-arranged look. */
+.cookie[data-type="house"]{rotate:-7deg!important}
+
+/* Center the playing tin; the fixed Restart button remains at the foot of the screen. */
+main:has(#gameUI:not([hidden]) #start.stop){
+ position:relative;justify-content:center;align-items:center;gap:0;
+ height:100svh;min-height:100svh;padding-block:0;
+}
+main:has(#gameUI:not([hidden]) #start.stop) .controls{
+ position:absolute;top:0;left:0;width:100%;height:0;pointer-events:none;
+}
+#gameUI:has(.stop) .rhythm-heading{
+ position:absolute;width:1px;height:1px;min-height:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap;
+}
+#gameUI:has(.stop) .fall-actions{pointer-events:auto}
+main:has(#gameUI:not([hidden]) #start.stop) .instrument{max-width:min(640px,max(200px,calc(100svh - 170px)))}
+@media(max-width:819px){
+ main:has(#gameUI:not([hidden]) #start.stop) .instrument{max-width:min(520px,max(180px,calc(100svh - 160px)))}
+}
+@media(max-width:819px) and (max-height:560px) and (orientation:landscape){
+ main:has(#gameUI:not([hidden]) #start.stop) .instrument{max-width:min(46vw,max(140px,calc(100svh - 134px)))}
+}
+/* Local feedback and toasted crumbs sit above the falling notes, never intercepting taps. */
+.cookie-hint{
+ position:absolute;z-index:8;pointer-events:none;white-space:nowrap;
+ font-size:clamp(12px,1.6vw,17px);font-weight:400;line-height:1.1;
+ color:var(--sage-ink);background:#fff4dcde;padding:5px 9px 4px;border-radius:10px;
+ text-align:center;transform:translate(-50%,-100%);animation:local-cookie-message .7s ease-out both;
+}
+.cookie-hint.error{color:#813b2c}
+.cookie-hint.success{color:#31482b}
+@keyframes local-cookie-message{
+ 0%{opacity:0;transform:translate(-50%,calc(-100% + 3px))}
+ 12%{opacity:1;transform:translate(-50%,-100%)}
+ 58%{opacity:1;transform:translate(-50%,calc(-100% - 4px))}
+ 100%{opacity:0;transform:translate(-50%,calc(-100% - 10px))}
+}
+.tap-crumbs{position:absolute;width:0;height:0;z-index:6;pointer-events:none}
+.tap-cookie-crumb{
+ position:absolute;left:var(--crumb-origin);top:0;display:block;width:var(--crumb-size);height:var(--crumb-size);
+ background:var(--crumb-ink);border-radius:38% 51% 36% 44%;
+ animation:tap-cookie-crumb-fall .46s var(--crumb-delay) ease-in both;pointer-events:none;
+}
+@keyframes tap-cookie-crumb-fall{
+ 0%{opacity:1;transform:translate3d(0,0,0) rotate(0)}
+ 25%{opacity:.96;transform:translate3d(calc(var(--crumb-x)*.38),-3px,0) rotate(25deg)}
+ 75%{opacity:.7}
+ 100%{opacity:0;transform:translate3d(var(--crumb-x),var(--crumb-y),0) rotate(110deg) scale(.75)}
+}
+@media(prefers-reduced-motion:reduce){
+ .tap-crumbs{display:none}
+ .cookie-hint{animation:none!important}
+}
+
+/* The pre-game note is a small riso paper card, like the original gift tag. */
+#gameUI:not(:has(.stop)){
+ --tag-grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.68' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 .53 0 0 0 0 .39 0 0 0 0 .22 1.08 0 0 0 -.44'/%3E%3C/filter%3E%3Cpath opacity='.48' filter='url(%23n)' d='M0 0h180v180H0z'/%3E%3C/svg%3E");
+ position:relative;isolation:isolate;width:min(100%,570px);margin-inline:auto;box-sizing:border-box;
+ padding:22px 24px 19px;
+}
+#gameUI:not(:has(.stop))::before{
+ content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;border-radius:4px 6px 5px 4px;
+ background-image:var(--tag-grain),radial-gradient(ellipse at 42% 38%,#fff9e8 0%,#f5ead0 66%,#eee1c4 100%);
+ background-size:180px 180px,100% 100%;filter:url(#fadedTagInk);opacity:.96;transform:rotate(-1.4deg);
+}
+#gameUI:not(:has(.stop)) #soundHint{color:#526045}
+#gameUI:not(:has(.stop)) .rhythm-heading #feedback{color:#45513c}
+#gameUI:not(:has(.stop)) .fall-actions .primary{background:#792f2c;color:#fff9e6;border-radius:30px;box-shadow:none}
+#gameUI:not(:has(.stop)) .fall-actions .primary:hover{background:#682823}
+#gameUI:not(:has(.stop)) #fallEntry{display:none}
+main:not(.gift-ready):not(:has(#result:not([hidden]))):not(:has(#start.stop)){gap:24px}
+@media(max-width:819px){
+ #gameUI:not(:has(.stop)){width:min(100%,450px);padding:17px 14px 16px}
+ #gameUI:not(:has(.stop))::before{filter:none;opacity:1}
+ #gameUI:not(:has(.stop)) #feedback,#gameUI:not(:has(.stop)) .primary{filter:none}
+ main:not(.gift-ready):not(:has(#result:not([hidden]))):not(:has(#start.stop)){gap:18px}
+}
+@media(max-width:819px) and (max-height:560px) and (orientation:landscape){
+ #gameUI:not(:has(.stop)){padding:9px 12px}
+ #gameUI:not(:has(.stop)) .fall-actions{margin-top:8px}
+ main:not(.gift-ready):not(:has(#result:not([hidden]))):not(:has(#start.stop)){gap:10px}
+}
+
+/* Large, delicate starbursts along the sides of the holiday card. */
+.finale-side-glint{
+ position:absolute;left:var(--glint-x);top:var(--glint-y);
+ width:var(--glint-size);aspect-ratio:1;pointer-events:none;
+ transform:translate(-50%,-50%) scale(.86);transform-origin:center;
+ opacity:.8;animation:side-glint-twinkle var(--glint-time,4.8s) var(--glint-delay,0s) ease-in-out infinite;
+}
+.finale-side-glint::before,.finale-side-glint::after{
+ content:"";position:absolute;inset:0;pointer-events:none;
+}
+.finale-side-glint::before{
+ z-index:1;background:radial-gradient(ellipse,#fffef6 0%,#fffceb 60%,#fff2ce 100%);
+ clip-path:polygon(50% 0%,53% 31%,57% 40%,77% 23%,61% 43%,69% 47%,100% 50%,69% 53%,61% 57%,77% 77%,57% 60%,53% 69%,50% 100%,47% 69%,43% 60%,23% 77%,39% 57%,31% 53%,0% 50%,31% 47%,39% 43%,23% 23%,43% 40%,47% 31%);
+}
+.finale-side-glint::after{
+ inset:-12%;background:radial-gradient(ellipse,#fff9df5c 0%,#fff1c52b 32%,transparent 68%);
+}
+.glint-1{--glint-x:max(7%,calc(50% - 430px));--glint-y:31%;--glint-size:clamp(84px,11vw,158px);--glint-time:4.8s;--glint-delay:-.6s}
+.glint-2{--glint-x:min(93%,calc(50% + 440px));--glint-y:40%;--glint-size:clamp(65px,9vw,130px);--glint-time:5.6s;--glint-delay:-2s}
+.glint-3{--glint-x:max(10%,calc(50% - 395px));--glint-y:72%;--glint-size:clamp(55px,7vw,100px);--glint-time:5.2s;--glint-delay:-3s}
+.glint-4{--glint-x:min(90%,calc(50% + 405px));--glint-y:77%;--glint-size:clamp(88px,12vw,165px);--glint-time:6s;--glint-delay:-.9s}
+@keyframes side-glint-twinkle{
+ 0%,100%{opacity:.32;transform:translate(-50%,-50%) scale(.70)}
+ 32%{opacity:1;transform:translate(-50%,-50%) scale(1.04)}
+ 60%{opacity:.72;transform:translate(-50%,-50%) scale(.92)}
+ 82%{opacity:.46;transform:translate(-50%,-50%) scale(.76)}
+}
+@media(max-width:819px){
+ .glint-1{--glint-x:8%;--glint-y:30%;--glint-size:clamp(48px,15vw,82px)}
+ .glint-2{--glint-x:93%;--glint-y:38%;--glint-size:clamp(40px,12vw,60px)}
+ .glint-3{--glint-x:8%;--glint-y:75%;--glint-size:clamp(38px,11vw,62px)}
+ .glint-4{--glint-x:92%;--glint-y:79%;--glint-size:clamp(47px,15vw,85px)}
+}
+@media(prefers-reduced-motion:reduce){.finale-side-glint{animation:none;opacity:.75}}
+
+/* A die-cut ivory paper doily: scalloped edges, real open eyelets and
+   softly pressed leaf details, shared by the gift and packing cards. */
+.gift-tag, #gameUI:not(:has(.stop)){
+ background:transparent;box-shadow:none;border-radius:0;
+}
+.gift-tag::before,#gameUI:not(:has(.stop))::before{
+ background: url('lace-paper.svg') center/100% 100% no-repeat;
+ border-radius:0;filter:none;opacity:1;transform:none;
+}
+.gift-tag{
+ left:7%;top:47%;width:58%;padding:5.8cqw 5cqw 5.6cqw;
+}
+.gift-tag .gift-greeting{margin-bottom:2cqw}
+#gameUI:not(:has(.stop)){
+ width:min(100%,590px);padding:38px 61px 34px;
+}
+#gameUI:not(:has(.stop)) .fall-actions{margin-top:12px}
+@media(max-width:819px){
+ .gift-tag{left:5%;top:46%;width:66%;padding:6.2cqw 6cqw 6.3cqw}
+ #gameUI:not(:has(.stop)){width:min(100%,460px);padding:29px 32px 27px}
+ #gameUI:not(:has(.stop)) .fall-actions{margin-top:11px}
+}
+@media(max-width:380px){
+ #gameUI:not(:has(.stop)){padding-inline:26px}
+ #gameUI:not(:has(.stop)) #soundHint{font-size:19px}
+ #gameUI:not(:has(.stop)) .rhythm-heading #feedback{font-size:14px}
+}
+@media(max-width:819px) and (max-height:560px) and (orientation:landscape){
+ #gameUI:not(:has(.stop)){padding:20px 34px}
+}
+/* Keep the punched border away from the greeting and controls. */
+@media(min-width:820px){
+ #gameUI:not(:has(.stop)){padding:49px 76px 43px}
+ #gameUI:not(:has(.stop)) #soundHint{font-size:clamp(24px,3vw,31px)}
+ main:not(.gift-ready):not(:has(#result:not([hidden]))):not(:has(#start.stop)) .instrument{max-width:min(640px,max(200px,calc(100svh - 370px)))}
+}
+@media(max-width:819px){
+ #gameUI:not(:has(.stop)){padding-block:36px 34px}
+ main:not(.gift-ready):not(:has(#result:not([hidden]))):not(:has(#start.stop)) .instrument{max-width:min(520px,max(190px,calc(100svh - 360px)))}
+}
+@media(max-width:819px) and (max-height:560px) and (orientation:landscape){
+ #gameUI:not(:has(.stop)){padding-block:26px 24px}
+}
+
+/* Soft speckled riso ink and a quick twinkle. The location resets at zero opacity. */
+.finale-side-glint::before{
+ background-image:url('sparkle-grain.svg'),radial-gradient(ellipse,#fffef1 0%,#fff9e1 62%,#eee7c6 100%);
+ background-size:100px 100px,100% 100%;filter:blur(.55px);
+}
+.finale-side-glint::after{opacity:.55}
+@keyframes side-glint-twinkle{
+ 0%{opacity:0;transform:translate(-50%,-50%) scale(.82)}
+ 7%{opacity:.96;transform:translate(-50%,-50%) scale(1.02)}
+ 30%{opacity:.95;transform:translate(-50%,-50%) scale(1)}
+ 56%{opacity:.65;transform:translate(-50%,-50%) scale(.95)}
+ 85%,100%{opacity:0;transform:translate(-50%,-50%) scale(.87)}
+}
+.glint-1{--glint-time:3.6s}.glint-2{--glint-time:4.1s}.glint-3{--glint-time:3.8s}.glint-4{--glint-time:4.5s}
+
+/* Riso-printed paper lace, coordinated with the tin and warm cookie inks. */
+.gift-tag::before,#gameUI:not(:has(.stop))::before{opacity:.98}
+.gift-tag .primary,#gameUI:not(:has(.stop)) .fall-actions .primary{
+ background-color:#344530;
+ background-image:var(--tag-grain),linear-gradient(112deg,#3c4e36,#344530 72%,#2f402b);
+ background-size:180px 180px,100% 100%;color:#fff9e6;box-shadow:none;
+}
+.gift-tag .primary:hover,#gameUI:not(:has(.stop)) .fall-actions .primary:hover{
+ background-color:#293a26;
+ background-image:var(--tag-grain),linear-gradient(112deg,#354831,#293a26);
+}
+
+/* Feather the whole star silhouette after clipping to soften sharp rays. */
+.finale-side-glint{filter:blur(1.65px)}
+@media(max-width:819px){.finale-side-glint{filter:blur(1.1px)}}
+
+/* Shorter packing greeting, with a little breathing space in the same lace card. */
+@media(min-width:820px){
+ #gameUI:not(:has(.stop)){min-height:266px;justify-content:center;padding:50px 66px 43px}
+ #gameUI:not(:has(.stop)) .rhythm-heading{gap:16px}
+}
+
+/* Tuck the gift tag a little closer to the ribbon knot. */
+.gift-tag{top:42%}
+@media(max-width:819px){.gift-tag{top:41%}}
+/* Pre-rendered paper avoids SVG filter delays during the gift reveal. */
+.gift-tag::before,#gameUI:not(:has(.stop))::before{background-image:url('lace-paper.webp')}
+.gift-tag::before{filter:blur(1.25px)}
+@media(max-width:819px){.gift-tag::before{filter:blur(.85px)}}
+/* Crumbs begin along the baked edge, then scatter away from the cookie. */
+.tap-cookie-crumb{top:var(--crumb-origin-y,0px)}
+.fall-note .landing-crumb:not(.landing-star){left:calc(50% + var(--crumb-edge-x,0px));top:calc(50% + var(--crumb-edge-y,0px))}
