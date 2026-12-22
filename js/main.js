@@ -337,9 +337,10 @@ document.addEventListener('keydown', event => {
   press(key);
 });
 
-// iOS can suspend sound at any time, and only a tap may bring it back.
-document.addEventListener('pointerup', event => {
-  if (stage() !== 'gift' && audio.isSilent() && event.target.closest?.('button')) audio.unlock();
+// iOS can suspend sound at any time, and only a tap may bring it back. Any tap will do,
+// because there may be no button to press, for example during the finale.
+document.addEventListener('pointerup', () => {
+  if (stage() !== 'gift' && audio.isSilent()) audio.unlock();
 }, { passive: true });
 
 document.addEventListener('visibilitychange', () => (document.hidden ? pause() : resume()));
