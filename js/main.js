@@ -67,13 +67,14 @@ function showReady() {
 // What the card says before each level: a title, then the lines under it.
 const CARDS = [
   ['Baked some cookies for you', 'Turn on your sound.', 'Tap to pack the cookie when it drops.'],
-  ['Level 2: Joy to the World', 'This one uses every cookie.', 'Watch for the quick little runs.'],
+  ['Joy to the World', 'This one uses every cookie.', 'Watch for the quick little runs.'],
 ];
 let level = LEVELS[0];
 
 function chooseLevel(next) {
   level = next;
   tuneTin(level);
+  document.body.dataset.level = LEVELS.indexOf(level) + 1; // style.css gives level 2 a darker backdrop
   const [title, ...lines] = CARDS[LEVELS.indexOf(level)];
   $('soundHint').textContent = title;
   $('feedback').innerHTML = lines.join('<br>');

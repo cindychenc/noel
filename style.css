@@ -73,6 +73,24 @@ h1, p { margin: 0; font-weight: 400; }
 .paper-stars i:nth-child(3) { --x: 9%; --y: 103%; --size: clamp(430px, 66vw, 980px); --tilt: -24deg; --color: #eee0b1; --strength: .43; }
 .paper-stars i:nth-child(4) { --x: 96%; --y: 78%; --size: clamp(390px, 59vw, 860px); --tilt: 22deg; --color: #4b6142; --strength: .34; }
 
+/* Level 2 is a darker green. It fades in as a layer of its own, which phones do
+   cheaply. The page colour underneath only shows past the edges when scrolling. */
+body::before {
+  content: ""; position: fixed; inset: 0; z-index: -2; pointer-events: none;
+  opacity: 0; transition: opacity .7s ease-out; will-change: opacity;
+  background:
+    url("assets/paper-grain.webp") 0 0 / 220px 220px,
+    radial-gradient(ellipse min(80vw, 620px) min(63vh, 610px) at 50% 57%, #a9b57a80 0%, #8a9a6452 40%, #6c80501f 72%, transparent 98%) no-repeat,
+    #3a4e35;
+}
+[data-level="2"] { background-color: #3a4e35; transition: background-color 0s .7s; }
+[data-level="2"]::before { opacity: 1; }
+[data-level="2"] .paper-stars i:is(:nth-child(1), :nth-child(4)) { --color: #1f2f1d; }
+[data-level="2"] .paper-stars i:is(:nth-child(2), :nth-child(3)) { --color: #7d9163; --strength: .34; }
+[data-level="2"] #resultScore { color: var(--cream); }
+[data-level="2"] .result-actions .button-green { color: var(--ink); background: #b5bd8c; }
+[data-level="2"] .result-actions .button-green:hover { background: #c1c89b; }
+
 /* ---------- Buttons ---------- */
 
 .button {
@@ -385,7 +403,7 @@ body:not(.arrived) .instrument { opacity: .01; }
 /* ---------- Reduce Motion ---------- */
 
 @media (prefers-reduced-motion: reduce) {
-  .art { transition: none; }
+  .art, body::before { transition: none; }
   .cookie.anticipate .art { scale: 1; }
   .cookie-hint { animation: none; }
   [data-stage="gift"].arrived :is(.instrument, .gift-tag) { animation: none; }
