@@ -1,12 +1,11 @@
-// The three songs and their timing rules. They all fit the eight cookies, C4 to C5.
+// The two songs and their timing rules. Both fit the eight cookies, C4 to C5.
 
 export const FREQUENCIES = {
   C: 261.626, D: 293.665, E: 329.628, F: 349.228,
   G: 391.995, A: 440, Bb: 466.164, B: 493.883, C5: 523.251,
 };
 
-// Each phrase: notes, then their lengths in beats. Notes joined by + are tapped
-// together, with the melody last (old iPhones can only sound the last one).
+// Each phrase: notes, then their lengths in beats.
 
 // "We Wish You a Merry Christmas" in 3/4, transposed down a perfect fifth.
 const MERRY_CHRISTMAS = [
@@ -33,16 +32,6 @@ const JOY_TO_THE_WORLD = [
   ['E D', [1, 1]], ['C', [2]], // followed by a two-beat rest
 ];
 
-// "Good King Wenceslas" in 4/4, in F major, with harmony below some of the melody.
-// It starts plain, and the pairs get closer together towards the end.
-const GOOD_KING_WENCESLAS = [
-  ['F F F G', [1, 1, 1, 1]], ['F F C', [1, 1, 2]], ['D C D E', [1, 1, 1, 1]], ['F C+F', [2, 2]],
-  ['C+F F F G', [1, 1, 1, 1]], ['F F C', [1, 1, 2]], ['D C D E', [1, 1, 1, 1]], ['C+F C+F', [2, 2]],
-  ['F+C5 Bb F+A G', [1, 1, 1, 1]], ['F+A E+G F', [1, 1, 2]], ['D C D E', [1, 1, 1, 1]], ['C+F C+F', [2, 2]],
-  ['C C D E', [1, 1, 1, 1]], ['F F E+G', [1, 1, 2]],
-  ['F+C5 D+Bb F+A E+G', [1, 1, 1, 1]], ['C+F D+Bb', [2, 2]], ['C+F', [4]],
-];
-
 const HIT_WINDOW = .28;          // how early or late a tap can be, in seconds
 export const PERFECT_WINDOW = .115;
 
@@ -51,41 +40,31 @@ export const PERFECT_WINDOW = .115;
  * @param finaleBeat seconds per beat when the cookies perform it at the end
  * @param meter      beats per bar, for the accented tick
  * @param upbeat     beats before the first full bar
- * @param gameNotes  how many moments of the song the challenge uses; all of them if left out
+ * @param gameNotes  how many notes the challenge uses; all of them if left out
  * @param tuning     cookies that play a different pitch in this level: { cookie: pitch }
  * @param rest       beats of silence before the finale repeats
  */
 function createLevel({ title, phrases, beat, finaleBeat, meter, upbeat = 0, gameNotes, rest = 0, tuning = {} }) {
   let beats = 0;
-  // One moment is a single note, or a pair to tap together.
-  const moments = phrases.flatMap(([notes, lengths]) => notes.split(' ').map((names, i) => {
+  const melody = phrases.flatMap(([notes, lengths]) => notes.split(' ').map((note, i) => {
     const at = beats;
     beats += lengths[i];
-    return { notes: names.split('+'), at };
+    return { note, at };
   }));
 
-  // Neighbouring moments must not share a tap window, so quick notes get narrower ones.
+  // Neighbouring notes must not share a tap window, so quick notes get narrower ones.
   const reach = (a, b) => (a && b ? Math.min(HIT_WINDOW, (b.at - a.at) * beat * .49) : HIT_WINDOW);
-  const gameSong = moments.slice(0, gameNotes).flatMap((moment, i) => moment.notes.map(note => ({
-    note,
-    time: moment.at * beat,
-    before: reach(moments[i - 1], moment),
-    after: reach(moment, moments[i + 1]),
-    paired: moment.notes.length > 1,
-  })));
-
-  // The shortest time between two cookies in the same lane, which sets how fast they fall.
-  const lastTime = {};
-  let laneGap = Infinity;
-  for (const { note, time } of gameSong) {
-    laneGap = Math.min(laneGap, time - (lastTime[note] ?? -Infinity));
-    lastTime[note] = time;
-  }
+  const gameSong = melody.slice(0, gameNotes).map((n, i) => ({
+    note: n.note,
+    time: n.at * beat,
+    before: reach(melody[i - 1], n),
+    after: reach(n, melody[i + 1]),
+  }));
 
   return {
-    title, beat, meter, upbeat, tuning, gameSong, laneGap,
+    title, beat, meter, upbeat, tuning, gameSong,
     gameEndTime: gameSong.at(-1).time + .5,
-    finaleSong: moments.flatMap(({ notes, at }) => notes.map(note => ({ note, time: at * finaleBeat }))),
+    finaleSong: melody.map(({ note, at }) => ({ note, time: at * finaleBeat })),
     finaleLength: (beats + rest) * finaleBeat,
   };
 }
@@ -94,5 +73,4 @@ export const LEVELS = [
   // The challenge ends on the first "Year".
   createLevel({ title: 'We Wish You a Merry Christmas', phrases: MERRY_CHRISTMAS, beat: 60 / 50, finaleBeat: 60 / 100, meter: 3, upbeat: 1, gameNotes: 30, rest: 1 }),
   createLevel({ title: 'Joy to the World', phrases: JOY_TO_THE_WORLD, beat: 60 / 64, finaleBeat: 60 / 92, meter: 2, rest: 2, tuning: { Bb: 'B' } }),
-  createLevel({ title: 'Good King Wenceslas', phrases: GOOD_KING_WENCESLAS, beat: 60 / 112, finaleBeat: 60 / 132, meter: 4 }),
 ];

@@ -73,23 +73,20 @@ h1, p { margin: 0; font-weight: 400; }
 .paper-stars i:nth-child(3) { --x: 9%; --y: 103%; --size: clamp(430px, 66vw, 980px); --tilt: -24deg; --color: #eee0b1; --strength: .43; }
 .paper-stars i:nth-child(4) { --x: 96%; --y: 78%; --size: clamp(390px, 59vw, 860px); --tilt: 22deg; --color: #4b6142; --strength: .34; }
 
-/* Level 2 is green and level 3 is red, each with a picture that has its own stars.
-   It fades in as a layer of its own, which phones do cheaply, and loads after the tin
-   has arrived. The page colour only shows past the edges when scrolling. */
-body::before, body::after {
+/* Level 2 is green, with a picture that has its own stars. It fades in as a layer of
+   its own, which phones do cheaply, and loads after the tin has arrived. The page
+   colour only shows past the edges when scrolling. */
+body::before {
   content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
   opacity: 0; transition: opacity .7s ease-out; will-change: opacity;
+  background: #365a2e center / cover no-repeat;
 }
-body::before { background: #365a2e center / cover no-repeat; }
-body::after { background: #8f2020 center / cover no-repeat; }
 .arrived::before { background-image: url("assets/backdrop-green.webp"); }
-.arrived::after { background-image: url("assets/backdrop-red.webp"); }
 [data-level="2"] { background-color: #365a2e; transition: background-color 0s .7s; }
-[data-level="3"] { background-color: #8f2020; transition: background-color 0s .7s; }
-[data-level="2"]::before, [data-level="3"]::after { opacity: 1; }
+[data-level="2"]::before { opacity: 1; }
 .paper-stars { transition: opacity .7s ease-out; }
-:is([data-level="2"], [data-level="3"]) .paper-stars { opacity: 0; }
-:is([data-level="2"], [data-level="3"]) #resultScore { color: var(--cream); }
+[data-level="2"] .paper-stars { opacity: 0; }
+[data-level="2"] #resultScore { color: var(--cream); }
 [data-level="2"] .result-actions .button-green { color: var(--ink); background: #c3cc97; }
 [data-level="2"] .result-actions .button-green:hover { background: #ced6a6; }
 
@@ -195,10 +192,6 @@ main {
 .stream { position: fixed; inset: 0; z-index: 16; overflow: hidden; pointer-events: none; }
 .fall-note { position: absolute; left: 0; top: 0; will-change: transform, opacity; }
 .fall-note .art { transform-origin: center; }
-.fall-note.paired::before { /* a glow marks the two cookies to tap together */
-  content: ""; position: absolute; inset: -17%; border-radius: 50%;
-  background: radial-gradient(closest-side, #fff6cf 58%, #ffe9a3a8 76%, #ffe08a00);
-}
 
 .cookie-hint {
   position: absolute; z-index: 8; padding: 5px 9px 4px; border-radius: 10px;
@@ -409,7 +402,7 @@ body:not(.arrived) .instrument { opacity: .01; }
 /* ---------- Reduce Motion ---------- */
 
 @media (prefers-reduced-motion: reduce) {
-  .art, .paper-stars, body::before, body::after { transition: none; }
+  .art, .paper-stars, body::before { transition: none; }
   .cookie.anticipate .art { scale: 1; }
   .cookie-hint { animation: none; }
   [data-stage="gift"].arrived :is(.instrument, .gift-tag) { animation: none; }
