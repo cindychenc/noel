@@ -27,17 +27,18 @@ const keys = document.getElementById('keys');
 /** @type {Map<string, object>} note name → key, in tin order */
 export const keyByNote = new Map();
 
-function createArt({ cell: [x, y, w, h], fit }, boxW, boxH) {
+function createArt({ type, cell: [x, y, w, h], fit }, boxW, boxH) {
   const art = document.createElement('span');
   art.className = 'art';
+  art.dataset.type = type; // style.css swaps the cat's picture in levels 2 and 3
   const scale = Math.min(boxW / w, boxH / h) * fit;
   const width = w * scale / boxW * 100, height = h * scale / boxH * 100;
   Object.assign(art.style, {
     width: `${width}%`, height: `${height}%`,
     left: `${(100 - width) / 2}%`, top: `${(100 - height) / 2}%`,
-    backgroundSize: `${ATLAS[0] / w * 100}% ${ATLAS[1] / h * 100}%`,
-    backgroundPosition: `${x / (ATLAS[0] - w) * 100}% ${y / (ATLAS[1] - h) * 100}%`,
   });
+  art.style.setProperty('--sheet-size', `${ATLAS[0] / w * 100}% ${ATLAS[1] / h * 100}%`);
+  art.style.setProperty('--sheet-position', `${x / (ATLAS[0] - w) * 100}% ${y / (ATLAS[1] - h) * 100}%`);
   return art;
 }
 
@@ -84,11 +85,11 @@ let measured = null;
 let laneGap = .6; // shortest time between two cookies in one lane, in seconds
 export function forgetMeasurements() { measured = null; }
 
-/** Set up the cookies for a level: their pitches, and how fast they fall. */
+/** Set up the cookies for a level: their pitches, names, and how fast they fall. */
 export function tuneTin(level) {
   for (const key of keyByNote.values()) {
     key.sound = level.tuning[key.note] ?? key.note;
-    key.el.setAttribute('aria-label', `${key.cookie.name}, note ${SPOKEN[key.sound] ?? key.sound}`);
+    key.el.setAttribute('aria-label', `${level.names[key.note] ?? key.cookie.name}, note ${SPOKEN[key.sound] ?? key.sound}`);
   }
   laneGap = level.laneGap; // faster songs need faster falls, to keep repeated cookies in one lane apart
   forgetMeasurements();

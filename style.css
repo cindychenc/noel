@@ -173,9 +173,12 @@ main {
    bounces makes Safari blank it out for the length of the bounce. */
 .art {
   position: absolute; transform-origin: 50% 75%; will-change: transform; pointer-events: none;
-  background-image: url("assets/cookies.webp"); background-repeat: no-repeat;
+  background: url("assets/cookies.webp") var(--sheet-position) / var(--sheet-size) no-repeat;
   transition: scale .12s ease-out;
 }
+/* A dog takes the cat's place in level 2, and they share a cookie in level 3. */
+[data-level="2"] .art[data-type="cat"] { background: url("assets/cookie-dog.webp") center / 100% 100% no-repeat; }
+[data-level="3"] .art[data-type="cat"] { background: url("assets/cookie-cat-dog.webp") center / 100% 100% no-repeat; }
 .cookie.anticipate .art { scale: 1.075; }
 .music-spark {
   position: absolute; left: 76%; top: 12%; opacity: 0; pointer-events: none;

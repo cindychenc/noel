@@ -39,6 +39,17 @@ async function arrive() {
   document.body.classList.add('arrived');
 }
 
+/** Fetch the cookies of the later levels early, so they are there when the level changes. */
+const laterCookies = [];
+function loadLaterCookies() {
+  for (const name of ['cookie-dog', 'cookie-cat-dog']) {
+    const image = new Image();
+    image.src = `assets/${name}.webp`;
+    image.decode().catch(() => {}); // style.css asks for it again when it is needed
+    laterCookies.push(image); // kept, so the browser keeps it ready
+  }
+}
+
 // ---- Opening the gift ----
 
 let openTimer = 0;
@@ -72,7 +83,7 @@ const CARDS = [
 ];
 const BAR_COLORS = ['#8b906a', '#365a2e', '#8f2020']; // for the browser's own bars, to match style.css
 let level = LEVELS[0];
-const levelAfter = current => LEVELS[(LEVELS.indexOf(current) + 1) % LEVELS.length]; // after the last comes the first
+const levelAfter = current => LEVELS[LEVELS.indexOf(current) + 1]; // undefined after the last one
 
 function chooseLevel(next) {
   level = next;
@@ -82,7 +93,8 @@ function chooseLevel(next) {
   const [title, ...lines] = CARDS[LEVELS.indexOf(level)];
   $('soundHint').textContent = title;
   $('feedback').innerHTML = lines.join('<br>');
-  $('otherLevel').textContent = `Play level ${LEVELS.indexOf(levelAfter(level)) + 1}`;
+  $('otherLevel').hidden = !levelAfter(level); // the last level only offers Play again
+  $('otherLevel').textContent = `Play level ${LEVELS.indexOf(level) + 2}`;
 }
 
 // ---- Playing ----
@@ -352,7 +364,7 @@ function layoutChanged() {
 buildTin(press);
 chooseLevel(LEVELS[0]);
 effects.followTin(() => (stage() === 'result' ? null : measure().tin));
-arrive().then(audio.prepare); // synthesising sound first could make the drop stutter
+arrive().then(() => { audio.prepare(); loadLaterCookies(); }); // synthesising sound first could make the drop stutter
 
 $('giftStart').addEventListener('click', openGift);
 $('start').addEventListener('click', startGame);
