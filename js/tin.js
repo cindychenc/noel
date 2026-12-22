@@ -17,6 +17,7 @@ const COOKIES = [
 const ATLAS = [1190, 1126];
 const SPOKEN = { C: 'lower C', C5: 'higher C', Bb: 'B-flat' };
 const FALL_SECONDS = 1.95;
+const FALL_SCALE = .8; // falling cookies are a bit smaller than the ones in the tin
 
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 const instrument = document.getElementById('instrument');
@@ -104,10 +105,11 @@ export function measure() {
   for (const { note, cookie: { box: [x, y, w, h] } } of keyByNote.values()) {
     const width = w * unitX, height = h * unitY;
     const centerY = area.top + y * unitY + height / 2;
-    const size = Math.max(54, Math.min(158, Math.min(width, height) * 1.02));
+    const size = Math.max(54, Math.min(158, Math.min(width, height) * 1.02)); // for the crumbs and sparkles
+    const fallHeight = height * FALL_SCALE;
     // A little faster in the shortest lanes, to keep neighbouring large cookies apart.
-    const lead = Math.min(FALL_SECONDS, Math.max(1.18, (centerY + size / 2) * laneGap / (size * .8)));
-    slots.set(note, { x: area.left + x * unitX + width / 2, y: centerY, width, height, size, lead });
+    const lead = Math.min(FALL_SECONDS, Math.max(1.18, (centerY + fallHeight / 2) * laneGap / (fallHeight * .8)));
+    slots.set(note, { x: area.left + x * unitX + width / 2, y: centerY, width, height, size, fallWidth: width * FALL_SCALE, fallHeight, lead });
   }
   measured = { slots, tin: { x: frame.left + frame.width / 2, y: frame.top + frame.height / 2, width: frame.width, height: frame.height } };
   return measured;
@@ -211,30 +213,31 @@ export class FallingCookie {
   #create() {
     const el = document.createElement('div');
     el.className = 'fall-note';
-    el.append(createArt(this.key.cookie, 100, 100));
+    el.append(createArt(this.key.cookie, this.key.cookie.box[2], this.key.cookie.box[3]));
     stream.append(el);
     return el;
   }
 
   #place(slot, y, scale) {
-    return `translate3d(${slot.x - slot.size / 2}px,${y - slot.size / 2}px,0) scale(${scale}) rotate(${this.key.angle}deg)`;
+    return `translate3d(${slot.x - slot.fallWidth / 2}px,${y - slot.fallHeight / 2}px,0) scale(${scale}) rotate(${this.key.angle}deg)`;
   }
 
   /** Start the fall, or restart it in the right place after the layout changed. */
   fall(elapsed) {
     const slot = this.slot = measure().slots.get(this.note);
-    const { size, lead } = slot;
+    const { fallWidth, fallHeight, lead } = slot;
     const total = lead + this.after;
     const swellAt = lead - .27; // it swells just before it lands, then sinks slightly
-    const y = seconds => -size / 2 + (slot.y + size / 2) * seconds / lead;
-    this.el.style.width = this.el.style.height = `${size}px`;
+    const y = seconds => -fallHeight / 2 + (slot.y + fallHeight / 2) * seconds / lead;
+    this.el.style.width = `${fallWidth}px`;
+    this.el.style.height = `${fallHeight}px`;
     this.motion?.cancel();
     this.motion = this.el.animate([
       { offset: 0, transform: this.#place(slot, y(0), 1), opacity: 0 },
       { offset: lead / 9 / total, transform: this.#place(slot, y(lead / 9), 1), opacity: 1 },
       { offset: swellAt / total, transform: this.#place(slot, y(swellAt), 1), opacity: 1 },
       { offset: lead / total, transform: this.#place(slot, slot.y, 1.28), opacity: 1 },
-      { offset: 1, transform: this.#place(slot, slot.y + size * .12, 1.28), opacity: 1 },
+      { offset: 1, transform: this.#place(slot, slot.y + fallHeight * .12, 1.28), opacity: 1 },
     ], { duration: total * 1000, fill: 'both' });
     this.motion.currentTime = (elapsed - (this.time - lead)) * 1000;
   }
