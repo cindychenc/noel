@@ -73,32 +73,25 @@ h1, p { margin: 0; font-weight: 400; }
 .paper-stars i:nth-child(3) { --x: 9%; --y: 103%; --size: clamp(430px, 66vw, 980px); --tilt: -24deg; --color: #eee0b1; --strength: .43; }
 .paper-stars i:nth-child(4) { --x: 96%; --y: 78%; --size: clamp(390px, 59vw, 860px); --tilt: 22deg; --color: #4b6142; --strength: .34; }
 
-/* Level 2 is a darker green and level 3 darker still. Each fades in as a layer of its
-   own, which phones do cheaply. The page colour underneath only shows past the edges when scrolling. */
+/* Level 2 is green and level 3 is red, each with a picture that has its own stars.
+   It fades in as a layer of its own, which phones do cheaply, and loads after the tin
+   has arrived. The page colour only shows past the edges when scrolling. */
 body::before, body::after {
-  content: ""; position: fixed; inset: 0; z-index: -2; pointer-events: none;
+  content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
   opacity: 0; transition: opacity .7s ease-out; will-change: opacity;
-  background:
-    url("assets/paper-grain.webp") 0 0 / 220px 220px,
-    radial-gradient(ellipse min(80vw, 620px) min(63vh, 610px) at 50% 57%, #a9b57a80 0%, #8a9a6452 40%, #6c80501f 72%, transparent 98%) no-repeat,
-    #3a4e35;
 }
-body::after {
-  background:
-    url("assets/paper-grain.webp") 0 0 / 220px 220px,
-    radial-gradient(ellipse min(80vw, 620px) min(63vh, 610px) at 50% 57%, #7f94666b 0%, #5d755040 40%, #4059401a 72%, transparent 98%) no-repeat,
-    #1f3229;
-}
-[data-level="2"] { background-color: #3a4e35; transition: background-color 0s .7s; }
-[data-level="3"] { background-color: #1f3229; transition: background-color 0s .7s; }
+body::before { background: #365a2e center / cover no-repeat; }
+body::after { background: #8f2020 center / cover no-repeat; }
+.arrived::before { background-image: url("assets/backdrop-green.webp"); }
+.arrived::after { background-image: url("assets/backdrop-red.webp"); }
+[data-level="2"] { background-color: #365a2e; transition: background-color 0s .7s; }
+[data-level="3"] { background-color: #8f2020; transition: background-color 0s .7s; }
 [data-level="2"]::before, [data-level="3"]::after { opacity: 1; }
-[data-level="2"] .paper-stars i:is(:nth-child(1), :nth-child(4)) { --color: #1f2f1d; }
-[data-level="2"] .paper-stars i:is(:nth-child(2), :nth-child(3)) { --color: #7d9163; --strength: .34; }
-[data-level="3"] .paper-stars i:is(:nth-child(1), :nth-child(4)) { --color: #0f1d17; }
-[data-level="3"] .paper-stars i:is(:nth-child(2), :nth-child(3)) { --color: #64805e; --strength: .34; }
+.paper-stars { transition: opacity .7s ease-out; }
+:is([data-level="2"], [data-level="3"]) .paper-stars { opacity: 0; }
 :is([data-level="2"], [data-level="3"]) #resultScore { color: var(--cream); }
-:is([data-level="2"], [data-level="3"]) .result-actions .button-green { color: var(--ink); background: #b5bd8c; }
-:is([data-level="2"], [data-level="3"]) .result-actions .button-green:hover { background: #c1c89b; }
+[data-level="2"] .result-actions .button-green { color: var(--ink); background: #c3cc97; }
+[data-level="2"] .result-actions .button-green:hover { background: #ced6a6; }
 
 /* ---------- Buttons ---------- */
 
@@ -416,7 +409,7 @@ body:not(.arrived) .instrument { opacity: .01; }
 /* ---------- Reduce Motion ---------- */
 
 @media (prefers-reduced-motion: reduce) {
-  .art, body::before, body::after { transition: none; }
+  .art, .paper-stars, body::before, body::after { transition: none; }
   .cookie.anticipate .art { scale: 1; }
   .cookie-hint { animation: none; }
   [data-stage="gift"].arrived :is(.instrument, .gift-tag) { animation: none; }
