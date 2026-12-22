@@ -2,7 +2,7 @@
 import { LEVELS, PERFECT_WINDOW } from './song.js';
 import * as audio from './audio.js';
 import * as effects from './effects.js';
-import { FallingCookie, bounce, buildTin, forgetMeasurements, glideTin, keyByNote, measure, setAnticipation, setTempo, showHint } from './tin.js';
+import { FallingCookie, bounce, buildTin, forgetMeasurements, glideTin, keyByNote, measure, setAnticipation, showHint, tuneTin } from './tin.js';
 
 const $ = id => document.getElementById(id);
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
@@ -67,13 +67,13 @@ function showReady() {
 // What the card says before each level: a title, then the lines under it.
 const CARDS = [
   ['Baked some cookies for you', 'Turn on your sound.', 'Tap to pack the cookie when it drops.'],
-  ['Level 2: Jingle Bells', 'A little faster this time.', 'Watch for the quick double taps.'],
+  ['Level 2: Joy to the World', 'This one uses every cookie.', 'Watch for the quick little runs.'],
 ];
 let level = LEVELS[0];
 
 function chooseLevel(next) {
   level = next;
-  setTempo(level.beat);
+  tuneTin(level);
   const [title, ...lines] = CARDS[LEVELS.indexOf(level)];
   $('soundHint').textContent = title;
   $('feedback').innerHTML = lines.join('<br>');
@@ -210,7 +210,7 @@ function press(key, time = performance.now()) {
   if (elapsed !== null) settleExpired(elapsed);
   const target = elapsed !== null && level.gameSong[game.next];
   if (!target) { // free play before the song, in the count-in, or after the last note
-    audio.play(key.note);
+    audio.play(key.sound);
     bounce(key, 'tap');
     return;
   }
@@ -218,14 +218,14 @@ function press(key, time = performance.now()) {
   const error = elapsed - target.time;
   const early = error < -target.before;
   if (early || key.note !== target.note) {
-    audio.play(key.note);
+    audio.play(key.sound);
     bounce(key, 'tap');
     if (!early) settle('miss');
     tell(key.note, early ? 'Too early!' : 'Wrong cookie!', 'error');
     return;
   }
   const perfect = Math.abs(error) <= PERFECT_WINDOW;
-  audio.play(key.note, { pop: true });
+  audio.play(key.sound, { pop: true });
   settle(perfect ? 'perfect' : 'good');
   tell(key.note, perfect ? 'Perfect!' : 'Nice timing!', 'success');
 }
@@ -262,8 +262,9 @@ function finaleFrame(now) {
   const elapsed = (now - finale.start) / 1000;
   while (finale.next < level.finaleSong.length && elapsed >= level.finaleSong[finale.next].time) {
     const { note } = level.finaleSong[finale.next++];
-    audio.play(note);
-    bounce(keyByNote.get(note), 'perform');
+    const key = keyByNote.get(note);
+    audio.play(key.sound);
+    bounce(key, 'perform');
   }
   if (elapsed >= level.finaleLength) {
     finale.start += level.finaleLength * 1000;

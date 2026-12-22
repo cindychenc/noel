@@ -1,8 +1,8 @@
-// The two songs and their timing rules. Both fit the eight cookie pitches, C4 to C5.
+// The two songs and their timing rules. Both fit the eight cookies, C4 to C5.
 
 export const FREQUENCIES = {
   C: 261.626, D: 293.665, E: 329.628, F: 349.228,
-  G: 391.995, A: 440, Bb: 466.164, C5: 523.251,
+  G: 391.995, A: 440, Bb: 466.164, B: 493.883, C5: 523.251,
 };
 
 // Each phrase: notes, then their lengths in beats.
@@ -19,16 +19,17 @@ const MERRY_CHRISTMAS = [
   ['D G E', [1, 1, 1]], ['F', [2]], // followed by a one-beat rest
 ];
 
-// The "Jingle Bells" chorus in 4/4, in F major.
-const JINGLE_BELLS = [
-  ['A A A', [1, 1, 2]], ['A A A', [1, 1, 2]],
-  ['A C5 F G', [1, 1, 1.5, .5]], ['A', [4]],
-  ['Bb Bb Bb Bb', [1, 1, 1.5, .5]], ['Bb A A A A', [1, 1, 1, .5, .5]],
-  ['A G G A', [1, 1, 1, 1]], ['G C5', [2, 2]],
-  ['A A A', [1, 1, 2]], ['A A A', [1, 1, 2]],
-  ['A C5 F G', [1, 1, 1.5, .5]], ['A', [4]],
-  ['Bb Bb Bb Bb', [1, 1, 1.5, .5]], ['Bb A A A A', [1, 1, 1, .5, .5]],
-  ['C5 C5 Bb G', [1, 1, 1, 1]], ['F', [4]],
+// "Joy to the World" in 2/4, in C major. It needs a B natural, so in this level
+// the Bb cookie sounds as B (see `tuning` below).
+const JOY_TO_THE_WORLD = [
+  ['C5 Bb A', [1, .75, .25]], ['G F', [1.5, .5]], ['E D', [1, 1]],
+  ['C G', [1.5, .5]], ['A A', [1.5, .5]], ['Bb Bb', [1.5, .5]], ['C5 C5', [1.5, .5]],
+  ['C5 Bb A G', [.5, .5, .5, .5]], ['G F E C5', [.75, .25, .5, .5]],
+  ['C5 Bb A G', [.5, .5, .5, .5]], ['G F E E', [.75, .25, .5, .5]],
+  ['E E E E F', [.5, .5, .5, .25, .25]], ['G F E', [1.5, .25, .25]],
+  ['D D D D E', [.5, .5, .5, .25, .25]], ['F E D', [1.5, .25, .25]],
+  ['C C5 A', [.5, 1, .5]], ['G F E F', [.75, .25, .5, .5]],
+  ['E D', [1, 1]], ['C', [2]], // followed by a two-beat rest
 ];
 
 const HIT_WINDOW = .28;          // how early or late a tap can be, in seconds
@@ -40,9 +41,10 @@ export const PERFECT_WINDOW = .115;
  * @param meter      beats per bar, for the accented tick
  * @param upbeat     beats before the first full bar
  * @param gameNotes  how many notes the challenge uses; all of them if left out
+ * @param tuning     cookies that play a different pitch in this level: { cookie: pitch }
  * @param rest       beats of silence before the finale repeats
  */
-function createLevel({ title, phrases, beat, finaleBeat, meter, upbeat = 0, gameNotes, rest = 0 }) {
+function createLevel({ title, phrases, beat, finaleBeat, meter, upbeat = 0, gameNotes, rest = 0, tuning = {} }) {
   let beats = 0;
   const melody = phrases.flatMap(([notes, lengths]) => notes.split(' ').map((note, i) => {
     const at = beats;
@@ -60,7 +62,7 @@ function createLevel({ title, phrases, beat, finaleBeat, meter, upbeat = 0, game
   }));
 
   return {
-    title, beat, meter, upbeat, gameSong,
+    title, beat, meter, upbeat, tuning, gameSong,
     gameEndTime: gameSong.at(-1).time + .5,
     finaleSong: melody.map(({ note, at }) => ({ note, time: at * finaleBeat })),
     finaleLength: (beats + rest) * finaleBeat,
@@ -70,5 +72,5 @@ function createLevel({ title, phrases, beat, finaleBeat, meter, upbeat = 0, game
 export const LEVELS = [
   // The challenge ends on the first "Year".
   createLevel({ title: 'We Wish You a Merry Christmas', phrases: MERRY_CHRISTMAS, beat: 60 / 50, finaleBeat: 60 / 100, meter: 3, upbeat: 1, gameNotes: 30, rest: 1 }),
-  createLevel({ title: 'Jingle Bells', phrases: JINGLE_BELLS, beat: 60 / 88, finaleBeat: 60 / 150, meter: 4 }),
+  createLevel({ title: 'Joy to the World', phrases: JOY_TO_THE_WORLD, beat: 60 / 54, finaleBeat: 60 / 92, meter: 2, rest: 2, tuning: { Bb: 'B' } }),
 ];

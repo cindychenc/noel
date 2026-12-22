@@ -43,13 +43,12 @@ function createArt({ cell: [x, y, w, h], fit }, boxW, boxH) {
 /** Build the keys. `onPress(key, time)` runs on every tap, click or Enter. */
 export function buildTin(onPress) {
   for (const cookie of COOKIES) {
-    const { note, type, name, box: [x, y, w, h], angle = 0 } = cookie;
+    const { note, type, box: [x, y, w, h], angle = 0 } = cookie;
     const el = document.createElement('button');
     el.type = 'button';
     el.className = 'cookie';
     el.dataset.note = note;
     el.dataset.type = type;
-    el.setAttribute('aria-label', `${name}, note ${SPOKEN[note] ?? note}`);
     Object.assign(el.style, { left: `${x / 10}%`, top: `${y / 10}%`, width: `${w / 10}%`, height: `${h / 10}%`, rotate: `${angle}deg` });
 
     const art = createArt(cookie, w, h);
@@ -60,7 +59,7 @@ export function buildTin(onPress) {
     el.append(art, spark);
     keys.append(el);
 
-    const key = { note, type, angle, cookie, el, art, spark, bounces: 0 };
+    const key = { note, sound: note, type, angle, cookie, el, art, spark, bounces: 0 };
     keyByNote.set(note, key);
 
     // Pointer-down answers a finger immediately. Click is left for keyboards and screen readers.
@@ -84,9 +83,13 @@ let measured = null;
 let beat = 1; // seconds per beat of the current song
 export function forgetMeasurements() { measured = null; }
 
-/** Faster songs need faster falls, to keep repeated cookies in one lane apart. */
-export function setTempo(secondsPerBeat) {
-  beat = secondsPerBeat;
+/** Set up the cookies for a level: their pitches, and how fast they fall. */
+export function tuneTin(level) {
+  for (const key of keyByNote.values()) {
+    key.sound = level.tuning[key.note] ?? key.note;
+    key.el.setAttribute('aria-label', `${key.cookie.name}, note ${SPOKEN[key.sound] ?? key.sound}`);
+  }
+  beat = level.beat; // faster songs need faster falls, to keep repeated cookies in one lane apart
   forgetMeasurements();
 }
 
