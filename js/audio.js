@@ -54,7 +54,9 @@ const AudioContextClass = window.AudioContext || window.webkitAudioContext;
 const buffers = new Map();
 let context = null;
 let unlocked = false;
-let resuming = false;
+let stale = false;     // the page was left since the last tap, so the context can't be trusted
+let resumedAt = -Infinity; // when we last asked the context to resume
+let tappedAt = -Infinity;  // when a tap last asked for sound
 
 function start(name) {
   if (!buffers.has(name)) {
@@ -110,7 +112,7 @@ function playMedia(name) {
 
 // ---- Public API ----
 
-export const isSilent = () => !unlocked || (needsMedia ? !mediaReady : context?.state !== 'running');
+export const isSilent = () => !unlocked || (needsMedia ? !mediaReady : stale || context?.state !== 'running');
 
 /** Browsers only allow sound after a real tap. Call this from that tap. */
 export function unlock() {
@@ -122,6 +124,16 @@ export function unlock() {
     if (!media) { media = new Audio(wavUrl()); media.playsInline = true; }
     media.play().then(() => { mediaReady = true; media.pause(); }).catch(() => {});
   }
+  if (needsMedia) return;
+  if (stale) {
+    // After a trip to the background, iPhones can leave a context that never
+    // resumes, or that claims to run in silence. A new one always works.
+    context?.close().catch(() => {});
+    context = null;
+    stale = false;
+  }
+  tappedAt = performance.now();
+  resumedAt = -Infinity; // an earlier attempt without a tap may hang for good, so always retry
   wake();
 }
 
@@ -129,16 +141,24 @@ export function unlock() {
 export function wake() {
   if (!unlocked || needsMedia) return;
   if (!context || context.state === 'closed') context = new AudioContextClass({ latencyHint: 'interactive' });
-  if (context.state !== 'running' && !resuming) {
-    resuming = true;
-    context.resume().catch(() => {}).finally(() => { resuming = false; });
-  }
+  if (context.state === 'running' || performance.now() - resumedAt < 500) return;
+  resumedAt = performance.now();
+  context.resume().catch(() => {});
 }
+
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden || !context) return;
+  stale = true;
+  context.suspend().catch(() => {}); // leaving in a known state gives resume() its best chance
+});
 
 export function play(name, { pop = false } = {}) {
   if (needsMedia) { playMedia(name); return; }
   wake();
-  if (context?.state !== 'running') return;
+  // Right after a tap the context may still be starting. It plays this sound as
+  // soon as it runs. At any other time, dropping it beats a pile-up later.
+  if (context?.state !== 'running' && performance.now() - tappedAt > 300) return;
+  if (!context) return;
   start(name);
   if (pop) start('pop');
 }
