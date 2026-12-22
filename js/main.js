@@ -1,0 +1,323 @@
+// Game flow: gift → opening → packing → ready → playing → result.
+import { BEAT, PERFECT_WINDOW, finaleLength, finaleSong, gameEndTime, gameSong } from './song.js';
+import * as audio from './audio.js';
+import * as effects from './effects.js';
+import { FallingCookie, bounce, buildTin, forgetMeasurements, glideTin, keyByNote, measure, setAnticipation, showHint } from './tin.js';
+
+const $ = id => document.getElementById(id);
+const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+
+const COUNT_IN = 3;          // seconds before the first cookie starts to fall
+const ANTICIPATION = .42;    // how long before landing its match starts to swell
+const UNWRAP_MS = 850;
+const PACK_MS = 180 + 7 * 108 + 760 + 40; // matches pack-cookie in style.css
+
+const stage = () => document.body.dataset.stage;
+const announce = text => { $('status').textContent = text; };
+
+function setStage(next) {
+  glideTin(() => {
+    document.body.dataset.stage = next;
+    $('keys').inert = !['ready', 'playing', 'result'].includes(next);
+  });
+}
+
+// ---- Arriving ----
+
+/** Drop the tin in once its artwork is ready, or after a moment on a slow connection. */
+async function arrive() {
+  const artwork = ['tin', 'cookies', 'ribbon-bands', 'ribbon-bow', 'lace-soft'].map(name => {
+    const image = new Image();
+    image.src = `assets/${name}.webp`;
+    return image.decode();
+  });
+  await Promise.race([
+    Promise.allSettled([...artwork, document.fonts.load('16px "Jingle Ink"')]),
+    new Promise(resolve => setTimeout(resolve, 4000)),
+  ]);
+  await new Promise(resolve => setTimeout(resolve, 350)); // time to draw everything once, see .arrived in style.css
+  document.body.classList.add('arrived');
+}
+
+// ---- Opening the gift ----
+
+let openTimer = 0;
+
+function openGift() {
+  if (stage() !== 'gift') return;
+  audio.unlock();
+  setStage('opening');
+  openTimer = setTimeout(reducedMotion.matches ? showReady : packTin, reducedMotion.matches ? 220 : UNWRAP_MS);
+}
+
+function packTin() {
+  setStage('packing');
+  openTimer = setTimeout(showReady, PACK_MS);
+}
+
+function showReady() {
+  clearTimeout(openTimer);
+  stopFinale();
+  stopGame();
+  setStage('ready');
+}
+
+// ---- Playing ----
+
+let game = null;
+
+function startGame(event) {
+  audio.unlock();
+  stopGame();
+  setStage('playing');
+  if (event.detail === 0) $('restart').focus({ preventScroll: true }); // started from the keyboard
+  const countdownEnd = performance.now() + COUNT_IN * 1000;
+  game = {
+    countdownEnd,
+    // Song time zero: the first cookie lands one full fall after the count-in.
+    start: countdownEnd + measure().slots.get(gameSong[0].note).lead * 1000,
+    next: 0,          // the note a tap is judged against
+    spawned: 0,
+    falling: new Map(), // song index → FallingCookie
+    hits: 0,
+    streak: 0,
+    count: 0,
+    beat: -1,
+    pausedAt: null,
+    frame: requestAnimationFrame(playFrame),
+  };
+}
+
+function stopGame() {
+  $('countdown').hidden = true;
+  if (!game) return;
+  cancelAnimationFrame(game.frame);
+  for (const cookie of game.falling.values()) cookie.remove();
+  for (const note of keyByNote.keys()) setAnticipation(note, false, false);
+  game = null;
+}
+
+function playFrame(now) {
+  if (now < game.countdownEnd) countIn(now);
+  else advance((now - game.start) / 1000);
+  if (game) game.frame = requestAnimationFrame(playFrame);
+}
+
+function countIn(now) {
+  const count = Math.max(1, Math.min(COUNT_IN, Math.ceil((game.countdownEnd - now) / 1000)));
+  if (count === game.count) return;
+  game.count = count;
+  $('countdown').hidden = false;
+  $('countdownNumber').textContent = count;
+  audio.play(count === 1 ? 'accent' : 'tick');
+}
+
+function advance(elapsed) {
+  if (!$('countdown').hidden) {
+    $('countdown').hidden = true;
+    tell(gameSong[0].note, 'Tap when it lands', 'cue');
+  }
+
+  const beat = Math.floor(elapsed / BEAT);
+  if (beat >= 0 && beat !== game.beat) {
+    game.beat = beat;
+    audio.play((beat - 1) % 3 === 0 ? 'accent' : 'tick');
+  }
+
+  const missed = settleExpired(elapsed);
+  if (missed) tell(missed.note, 'Missed a beat', 'error');
+
+  const { slots } = measure();
+  for (let i = game.spawned; i < gameSong.length; i++) {
+    const n = gameSong[i];
+    // Lanes differ in length, so a later note can start falling before an earlier one.
+    if (i >= game.next && !game.falling.has(i) && elapsed >= n.time - slots.get(n.note).lead) game.falling.set(i, new FallingCookie(n, elapsed));
+    if (n.time - elapsed > 3) break;
+  }
+  while (game.spawned < gameSong.length && (game.falling.has(game.spawned) || game.spawned < game.next)) game.spawned++;
+
+  updateAnticipation(elapsed);
+  if (game.next === gameSong.length && elapsed >= gameEndTime) finishGame();
+}
+
+function updateAnticipation(elapsed) {
+  const soon = new Set(), ready = new Set();
+  for (let i = game.next; i < gameSong.length && gameSong[i].time - elapsed <= ANTICIPATION; i++) {
+    soon.add(gameSong[i].note);
+    if (gameSong[i].time - elapsed <= gameSong[i].before) ready.add(gameSong[i].note);
+  }
+  for (const note of keyByNote.keys()) setAnticipation(note, soon.has(note), ready.has(note));
+}
+
+/** Count every note whose time has passed as missed. Returns the last one. */
+function settleExpired(elapsed) {
+  let expired = null;
+  while (game.next < gameSong.length && elapsed > gameSong[game.next].time + gameSong[game.next].after) {
+    expired = gameSong[game.next];
+    settle('miss');
+  }
+  return expired;
+}
+
+/** @param {'perfect' | 'good' | 'miss'} result */
+function settle(result) {
+  const index = game.next++;
+  const { note } = gameSong[index];
+  const { slots, tin } = measure();
+  const cookie = game.falling.get(index);
+  game.falling.delete(index);
+  cookie?.land(result !== 'miss');
+  effects.landingBurst(slots.get(note), result);
+  if (result === 'miss') {
+    game.streak = 0;
+    return;
+  }
+  game.hits++;
+  game.streak++;
+  bounce(keyByNote.get(note), 'match');
+  if (game.streak % 5 === 0) effects.streakSparkles(tin);
+}
+
+function tell(note, text, kind) {
+  announce(text);
+  showHint(note, text, kind);
+}
+
+function press(key, time = performance.now()) {
+  if (stage() !== 'ready' && stage() !== 'playing') return;
+  if (audio.isSilent()) audio.unlock();
+  effects.tapCrumbs(measure().slots.get(key.note), key.type);
+
+  const elapsed = game && time >= game.countdownEnd ? (time - game.start) / 1000 : null;
+  if (elapsed !== null) settleExpired(elapsed);
+  const target = elapsed !== null && gameSong[game.next];
+  if (!target) { // free play before the song, in the count-in, or after the last note
+    audio.play(key.note);
+    bounce(key, 'tap');
+    return;
+  }
+
+  const error = elapsed - target.time;
+  const early = error < -target.before;
+  if (early || key.note !== target.note) {
+    audio.play(key.note);
+    bounce(key, 'tap');
+    if (!early) settle('miss');
+    tell(key.note, early ? 'Too early!' : 'Wrong cookie!', 'error');
+    return;
+  }
+  const perfect = Math.abs(error) <= PERFECT_WINDOW;
+  audio.play(key.note, { pop: true });
+  settle(perfect ? 'perfect' : 'good');
+  tell(key.note, perfect ? 'Perfect!' : 'Nice timing!', 'success');
+}
+
+function finishGame() {
+  const { hits } = game;
+  const percent = Math.round(hits / gameSong.length * 100);
+  stopGame();
+  $('resultScore').textContent = `Your cookie score: ${percent}%`;
+  $('resultScore').setAttribute('aria-label', `Your cookie score: ${percent} percent, ${hits} of ${gameSong.length} notes matched`);
+  setStage('result');
+  startFinale();
+}
+
+// ---- Finale: the cookies perform the whole song on repeat ----
+
+let finale = null;
+
+function startFinale() {
+  finale = { start: performance.now() + 100, next: 0, pausedAt: null, frame: requestAnimationFrame(finaleFrame) };
+  announce('The cookies are performing We Wish You a Merry Christmas.');
+  effects.startSnow();
+  effects.holidayBurst(measure().tin);
+}
+
+function stopFinale() {
+  audio.hush();
+  effects.clearEffects();
+  if (finale) cancelAnimationFrame(finale.frame);
+  finale = null;
+}
+
+function finaleFrame(now) {
+  const elapsed = (now - finale.start) / 1000;
+  while (finale.next < finaleSong.length && elapsed >= finaleSong[finale.next].time) {
+    const { note } = finaleSong[finale.next++];
+    audio.play(note);
+    bounce(keyByNote.get(note), 'perform');
+  }
+  if (elapsed >= finaleLength) {
+    finale.start += finaleLength * 1000;
+    finale.next = 0;
+  }
+  finale.frame = requestAnimationFrame(finaleFrame);
+}
+
+// ---- Leaving and returning to the page ----
+
+function pause() {
+  audio.hush();
+  if (stage() === 'opening' || stage() === 'packing') showReady();
+  for (const run of [game, finale]) {
+    if (!run || run.pausedAt !== null) continue;
+    run.pausedAt = performance.now();
+    cancelAnimationFrame(run.frame);
+  }
+  game?.falling.forEach(cookie => cookie.pause());
+}
+
+function resume() {
+  audio.wake();
+  for (const [run, step] of [[game, playFrame], [finale, finaleFrame]]) {
+    if (!run || run.pausedAt === null) continue;
+    const away = performance.now() - run.pausedAt;
+    run.start += away;
+    if (run.countdownEnd) run.countdownEnd += away;
+    run.pausedAt = null;
+    run.frame = requestAnimationFrame(step);
+  }
+  game?.falling.forEach(cookie => cookie.resume());
+}
+
+function layoutChanged() {
+  forgetMeasurements();
+  effects.resize();
+  if (!game) return;
+  const elapsed = ((game.pausedAt ?? performance.now()) - game.start) / 1000;
+  game.falling.forEach(cookie => {
+    cookie.fall(elapsed);
+    if (game.pausedAt !== null) cookie.pause();
+  });
+}
+
+// ---- Wiring ----
+
+buildTin(press);
+effects.followTin(() => (stage() === 'result' ? null : measure().tin));
+arrive().then(audio.prepare); // synthesising sound first could make the drop stutter
+
+$('giftStart').addEventListener('click', openGift);
+$('start').addEventListener('click', startGame);
+$('restart').addEventListener('click', startGame);
+$('again').addEventListener('click', showReady);
+
+// Letter keys play their notes. Shift+C is the higher C.
+document.addEventListener('keydown', event => {
+  if (event.repeat || event.ctrlKey || event.metaKey || event.altKey) return;
+  const letter = event.key.toUpperCase();
+  const key = keyByNote.get(letter === 'B' ? 'Bb' : letter === 'C' && event.shiftKey ? 'C5' : letter);
+  if (!key) return;
+  event.preventDefault();
+  press(key);
+});
+
+// iOS can suspend sound at any time, and only a tap may bring it back.
+document.addEventListener('pointerup', event => {
+  if (stage() !== 'gift' && audio.isSilent() && event.target.closest?.('button')) audio.unlock();
+}, { passive: true });
+
+document.addEventListener('visibilitychange', () => (document.hidden ? pause() : resume()));
+window.addEventListener('pageshow', audio.wake);
+window.addEventListener('resize', layoutChanged);
+window.addEventListener('scroll', forgetMeasurements, { passive: true });
