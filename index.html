@@ -1,99 +1,66 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#8b906a"><title>Jingle Bites — A cookie rhythm game</title><link rel="preload" as="image" href="soft-tin.webp" fetchpriority="high"><link rel="preload" as="image" href="soft-cookies.webp"><link rel="preload" as="image" href="lace-paper.webp"><link rel="stylesheet" href="style.css"></head>
-<body>
-<div class="paper-stars" aria-hidden="true">
-  <svg class="paper-star-filters" width="0" height="0" focusable="false">
-    <defs>
-      <filter id="paperStarInk" x="-30%" y="-30%" width="160%" height="160%" color-interpolation-filters="sRGB">
-        <feTurbulence type="fractalNoise" baseFrequency=".58" numOctaves="3" seed="27" result="grain"/>
-        <feGaussianBlur in="SourceGraphic" stdDeviation="19" result="soft"/>
-        <feDisplacementMap in="soft" in2="grain" scale="40" xChannelSelector="R" yChannelSelector="G" result="scatter"/>
-        <feColorMatrix in="grain" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  2.6 0 0 0 -.66" result="ink"/>
-        <feComposite in="scatter" in2="ink" operator="in"/>
-      </filter>
-      <filter id="fadedTagInk" x="-12%" y="-12%" width="124%" height="124%" color-interpolation-filters="sRGB">
-        <feTurbulence type="fractalNoise" baseFrequency=".69" numOctaves="3" seed="12" result="grain"/>
-        <feGaussianBlur in="SourceGraphic" stdDeviation="1.7" result="softPaper"/>
-        <feDisplacementMap in="softPaper" in2="grain" scale="4.5" xChannelSelector="R" yChannelSelector="G"/>
-      </filter>
-    </defs>
-  </svg>
-  <i></i><i></i><i></i><i></i><i></i><i></i>
-</div>
-<main id="gameMain" class="gift-ready" aria-label="Jingle Bites">
-  <section class="controls rhythm-controls" aria-label="Rhythm challenge">
-    <div id="gameUI">
-    <div class="rhythm-heading"><p id="soundHint">Baked some cookies for you</p><p id="feedback" role="status" aria-live="polite">Turn on your sound.<br>Tap to pack the cookie when it drops.</p><span id="counter" class="visually-hidden">0 / 30</span></div>
-    <div class="rhythm-bottom fall-actions"><button id="start" class="primary">Start</button></div>
-    <div id="fallEntry" aria-hidden="true"></div>
-    </div>
-    <div class="result-panel" id="result" hidden>
-      <h1>Wishing you a very<br><span>Happy Holiday</span></h1>
-      <div class="result-score" id="resultScore" aria-live="polite">Your cookie score: 0%</div>
-      <span class="visually-hidden" id="performanceStatus" role="status" aria-live="polite"></span>
-    </div>
-  </section>
-  <section class="instrument" aria-label="Cookie piano">
-    <div class="photo" id="photo"><div id="keys" class="keys"></div><div id="countdown" role="status" aria-live="polite" hidden><span id="countdownLabel">Get ready…</span><span id="countdownNumber">3</span></div><div id="giftWrap" class="gift-wrap">
-<svg viewBox="0 0 1000 1000" xmlns="http://www.w3.org/2000/svg" focusable="false" aria-hidden="true">
- <defs>
-  <linearGradient id="ribbonH" x1="0" y1="0" x2="1" y2=".15" gradientUnits="objectBoundingBox"><stop stop-color="#cf3d3f"/><stop offset=".18" stop-color="#ef5250"/><stop offset=".34" stop-color="#ffd1bd"/><stop offset=".48" stop-color="#f35a55"/><stop offset=".65" stop-color="#d84644"/><stop offset=".86" stop-color="#fb7770"/><stop offset="1" stop-color="#ffe1ca"/></linearGradient>
-  <linearGradient id="ribbonV" x1=".2" y1="0" x2=".65" y2="1"><stop stop-color="#ffdac5"/><stop offset=".22" stop-color="#f2645d"/><stop offset=".43" stop-color="#8d312e"/><stop offset=".6" stop-color="#f25451"/><stop offset=".89" stop-color="#ffc2b1"/><stop offset="1" stop-color="#f77e77"/></linearGradient>
-  <linearGradient id="bowLeft" x1="0" y1="0" x2=".9" y2="1"><stop stop-color="#ffe4cc"/><stop offset=".23" stop-color="#fa827a"/><stop offset=".46" stop-color="#d94240"/><stop offset=".7" stop-color="#f35453"/><stop offset="1" stop-color="#ffc5b5"/></linearGradient>
-  <linearGradient id="bowRight" x1=".05" y1="0" x2=".85" y2="1"><stop stop-color="#d64a48"/><stop offset=".35" stop-color="#fa605b"/><stop offset=".77" stop-color="#fb9a90"/><stop offset="1" stop-color="#ffdfc9"/></linearGradient>
-  <radialGradient id="knotGrad" cx=".28" cy=".2" r=".85"><stop stop-color="#ffe7d0"/><stop offset=".35" stop-color="#ff9c92"/><stop offset=".75" stop-color="#ee544f"/><stop offset="1" stop-color="#d14340"/></radialGradient>
-  <linearGradient id="stringInk" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#9a3838"/><stop offset=".48" stop-color="#e58074"/><stop offset="1" stop-color="#b84e49"/></linearGradient>
-  <filter id="stringGrain" x="-25%" y="-25%" width="150%" height="150%" color-interpolation-filters="sRGB">
-   <feTurbulence type="fractalNoise" baseFrequency=".72" numOctaves="3" seed="8" result="grain"/>
-   <feDisplacementMap in="SourceGraphic" in2="grain" scale="2" xChannelSelector="R" yChannelSelector="G" result="scatter"/>
-   <feGaussianBlur in="scatter" stdDeviation=".8" result="soft"/>
-   <feColorMatrix in="grain" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  1.8 0 0 0 -.28" result="ink"/>
-   <feComposite in="soft" in2="ink" operator="in"/>
-  </filter>
-  <filter id="giftGrain" x="-10%" y="-10%" width="120%" height="120%">
-   <feTurbulence type="fractalNoise" baseFrequency=".67" numOctaves="3" stitchTiles="stitch" result="noise"/>
-   <feColorMatrix in="noise" type="saturate" values="0"/>
-   <feComponentTransfer result="ribbonNoise"><feFuncA type="linear" slope=".62"/></feComponentTransfer>
-   <feBlend in="SourceGraphic" in2="ribbonNoise" mode="multiply" result="mixed"/>
-   <feComposite in="mixed" in2="SourceAlpha" operator="in" result="ink"/>
-   <feDisplacementMap in="ink" in2="noise" scale="4" xChannelSelector="R" yChannelSelector="G"/>
-   <feGaussianBlur stdDeviation="2.6" result="softInk"/>
-   <feColorMatrix in="noise" type="matrix" values="0 0 0 0 1 0 0 0 0 .89 0 0 0 0 .73 0.47 0 0 0 -.19" result="flecks"/>
-   <feComposite in="flecks" in2="softInk" operator="in" result="paperGrain"/>
-   <feMerge><feMergeNode in="softInk"/><feMergeNode in="paperGrain"/></feMerge>
-  </filter>
- </defs>
- <g class="gift-ribbon">
- <g class="gift-bands" filter="url(#giftGrain)">
-  <path class="wrap-part band-left" fill="url(#ribbonH)" d="M65 295 Q321 318 630 350 L624 422 Q319 396 37 370 Q47 330 65 295Z"/>
-  <path class="wrap-part band-right" fill="url(#ribbonH)" d="M630 350 Q796 367 953 389 Q963 428 964 467 Q790 445 624 422Z"/>
-  <path class="wrap-part band-top" fill="url(#ribbonV)" d="M666 41 Q705 58 742 83 Q709 215 665 386 L591 373 Q639 199 666 41Z"/>
-  <path class="wrap-part band-bottom" fill="url(#ribbonV)" d="M591 373 L665 386 Q586 692 517 994 Q479 997 437 994 Q515 683 591 373Z"/>
- </g>
- <path class="gift-string" d="M558 504 Q615 470 630 380" fill="none" stroke="url(#stringInk)" stroke-width="8" stroke-linecap="round" filter="url(#stringGrain)"/>
- <g class="gift-bow" transform="translate(88 -105)" filter="url(#giftGrain)">
-  <path class="wrap-part tail-left" fill="url(#bowLeft)" d="M541 467 C481 473 420 493 341 461 C309 447 282 431 249 430 L231 500 Q286 484 335 513 C426 565 495 549 554 501Z"/>
-  <path class="wrap-part tail-right" fill="url(#ribbonV)" d="M554 480 C591 526 599 579 574 630 C552 673 553 705 580 735 L629 698 Q608 686 623 655 C666 574 642 514 595 479Z"/>
-  <path class="wrap-part loop-left" fill="url(#bowLeft)" fill-rule="evenodd" d="M551 482 C477 483 420 436 363 378 C319 334 331 273 372 251 C430 220 467 293 487 343 C507 394 526 442 566 454Z M505 438 C473 413 463 364 440 330 C415 293 383 294 375 319 C362 351 408 394 453 416 Q482 433 505 438Z"/>
-  <path class="wrap-part loop-right" fill="url(#bowRight)" fill-rule="evenodd" d="M550 465 C623 428 717 439 771 492 C813 532 810 587 776 613 C725 651 646 586 605 540 C583 515 562 501 540 500Z M588 481 C664 466 723 487 746 521 C767 552 752 571 728 567 C686 560 648 513 588 481Z"/>
-  <path class="wrap-part knot" fill="url(#knotGrad)" d="M510 452 Q533 425 563 437 Q596 449 598 477 Q598 510 567 522 Q536 530 515 506 Q496 481 510 452Z"/>
- </g>
- </g>
-</svg>
-<div class="gift-tag" id="giftTag">
- <p class="gift-greeting">Happy holidays<br>from Cindy</p>
- <button id="giftStart" class="primary">Open your gift</button>
-</div>
-</div>
-</div>
-  </section>
-  <div class="result-footer" id="resultFooter">
-    <button id="again" class="secondary">Play again</button>
-  </div>
-</main>
-<div id="stream" class="fall-stream" aria-hidden="true"></div>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#8b906a">
+  <title>Jingle Bites — A cookie rhythm game</title>
+  <link rel="preload" as="image" href="assets/tin.webp" fetchpriority="high">
+  <link rel="preload" as="image" href="assets/cookies.webp" fetchpriority="high">
+  <link rel="preload" as="image" href="assets/ribbon-bands.webp">
+  <link rel="preload" as="image" href="assets/ribbon-bow.webp">
+  <link rel="preload" as="image" href="assets/lace-soft.webp">
+  <link rel="preload" as="font" href="assets/jingle-ink.woff" type="font/woff" crossorigin>
+  <link rel="stylesheet" href="style.css?v=2">
+  <link rel="modulepreload" href="js/song.js">
+  <link rel="modulepreload" href="js/tin.js">
+  <link rel="modulepreload" href="js/audio.js">
+  <link rel="modulepreload" href="js/effects.js">
+  <script type="module" src="js/main.js"></script>
+</head>
+<!-- data-stage: gift → opening → packing → ready → playing → result. js/main.js sets it; style.css lays out each stage. -->
+<body data-stage="gift">
+<div class="paper-stars" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
 
-<div id="holidayBurst" class="holiday-burst" aria-hidden="true" hidden></div>
-<div id="holidaySnow" class="holiday-snow" aria-hidden="true" hidden></div>
-<script src="game.js"></script>
-</body></html>
+<main aria-label="Jingle Bites">
+  <section class="card-area" aria-label="Rhythm challenge">
+    <div id="gameUI" class="card">
+      <p id="soundHint">Baked some cookies for you</p>
+      <p id="feedback">Turn on your sound.<br>Tap to pack the cookie when it drops.</p>
+      <button id="start" class="button button-green">Start</button>
+    </div>
+  </section>
+
+  <section id="result" class="result" aria-label="Your result">
+    <h1>Wishing you a very<br><span>Happy Holiday</span></h1>
+    <p id="resultScore" aria-live="polite"></p>
+  </section>
+
+  <section class="instrument" id="instrument" aria-label="Cookie piano">
+    <div id="photo" class="tin">
+      <div id="keys" class="keys" inert></div>
+      <div id="countdown" class="countdown" role="status" aria-live="polite" hidden>
+        <span>Get ready…</span><span id="countdownNumber">3</span>
+      </div>
+      <div class="gift-wrap">
+        <div class="ribbon" aria-hidden="true">
+          <i class="bands"></i><i class="string"></i><i class="tail-left"></i><i class="tail-right"></i><i class="loops"></i><i class="knot"></i>
+        </div>
+        <div class="gift-tag" id="giftTag">
+          <p>Happy holidays<br>from Cindy</p>
+          <button id="giftStart" class="button button-green">Open your gift</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <button id="again" class="button button-cream">Play again</button>
+</main>
+
+<button id="restart" class="button button-cream">Restart</button>
+<div id="stream" class="stream" aria-hidden="true"></div>
+<div id="glints" class="glints" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+<canvas id="effects" class="effects" aria-hidden="true" hidden></canvas>
+<p id="status" class="visually-hidden" role="status" aria-live="polite"></p>
+</body>
+</html>

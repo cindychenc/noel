@@ -1,21 +1,30 @@
-JINGLE BITES — standalone website
+JINGLE BITES
+A cookie rhythm game. Live at https://noel.boringcase.com
 
 DEPLOY
-1. Extract the ZIP archive.
-2. Upload index.html, style.css, game.js and all included assets into the same folder on your web host.
-3. Open that folder's URL. For example, if you upload into /jingle-bites/, visit https://your-domain.com/jingle-bites/.
-
-This is a static HTML/CSS/JavaScript website. No build step, server-side code, API keys, database, or external account is required. It can be hosted in a subfolder or at the site root. The asset paths are relative. Serve over HTTPS where possible; browsers generally require a real user interaction to unlock audio, which the game's Open your gift / Start buttons handle.
+GitHub Pages serves the main branch of this repository, so merging to main
+publishes the site. There is no build step. CNAME and .nojekyll must stay.
 
 LOCAL PREVIEW
-From the extracted directory, if Python 3 is installed, run:
+From this folder run:
   python3 -m http.server 8000
-Then open http://localhost:8000/ in your browser. Using a local server is preferable to opening index.html directly, especially for audio.
+Then open http://localhost:8000/. The game uses JavaScript modules, so opening
+index.html directly from disk does not work.
 
 FILES
-index.html — page markup and ribbon design.
-style.css — layout, styling, responsive rules, and animations.
-game.js — game logic, scoring, music playback and interactions.
-Image, font, and audio files — all referenced local assets.
+index.html     Page markup.
+style.css      Layout for each stage of the game, and the CSS animations.
+               When you change it, raise the ?v= number in index.html so that
+               returning visitors get the new version.
+js/main.js     Game flow: gift, packing, countdown, scoring, finale.
+js/song.js     The melody and the timing rules.
+js/tin.js      The cookies: positions, bounces, falling notes.
+js/audio.js    All sounds, synthesised in the browser.
+js/effects.js  Crumbs, sparkles, burst and snow, drawn on one canvas.
+assets/        Artwork and the Jingle Ink font.
 
-The website code and referenced assets are unchanged from the current published Jingle Bites version. Unused drafts of the cookie illustrations are excluded. Keep filenames and all referenced assets together when deploying.
+ARTWORK
+The grain, soft edges and shadows are baked into the images, because phones
+struggle to redraw them live. cookies.webp and ribbon-bow.webp are sprite
+sheets: their coordinates are in js/tin.js and style.css. The full-size
+originals are in this repository's first commit.
