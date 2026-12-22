@@ -93,6 +93,6 @@ function createLevel({ title, phrases, beat, finaleBeat, meter, upbeat = 0, game
 export const LEVELS = [
   // The challenge ends on the first "Year".
   createLevel({ title: 'We Wish You a Merry Christmas', phrases: MERRY_CHRISTMAS, beat: 60 / 50, finaleBeat: 60 / 100, meter: 3, upbeat: 1, gameNotes: 30, rest: 1 }),
-  createLevel({ title: 'Joy to the World', phrases: JOY_TO_THE_WORLD, beat: 60 / 54, finaleBeat: 60 / 92, meter: 2, rest: 2, tuning: { Bb: 'B' } }),
+  createLevel({ title: 'Joy to the World', phrases: JOY_TO_THE_WORLD, beat: 60 / 64, finaleBeat: 60 / 92, meter: 2, rest: 2, tuning: { Bb: 'B' } }),
   createLevel({ title: 'Good King Wenceslas', phrases: GOOD_KING_WENCESLAS, beat: 60 / 112, finaleBeat: 60 / 132, meter: 4 }),
 ];
