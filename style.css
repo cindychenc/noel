@@ -102,7 +102,7 @@ main {
 .card-area { width: 100%; max-width: 660px; }
 
 /* Each part is shown only in its own stages. */
-.card-area, .result, #again, #restart, .gift-wrap { display: none; }
+.card-area, .result, .result-actions, #restart, .gift-wrap { display: none; }
 
 [data-stage="gift"] { --tin-size: min(640px, max(360px, 100svh - 240px)); }
 :is([data-stage="gift"], [data-stage="opening"]) .gift-wrap { display: block; }
@@ -125,7 +125,7 @@ main {
   padding-top: clamp(18px, 3vh, 34px); padding-bottom: max(18px, env(safe-area-inset-bottom));
 }
 [data-stage="result"] .result { display: block; }
-[data-stage="result"] #again { display: block; }
+[data-stage="result"] .result-actions { display: flex; }
 
 /* ---------- Instruction card on paper lace ---------- */
 
@@ -283,7 +283,8 @@ body:not(.arrived) .instrument { opacity: .01; }
 .result h1 { color: var(--cream); font-size: clamp(30px, 5.1vw, 58px); line-height: 1.1; letter-spacing: .012em; filter: var(--ink-blur); }
 .result h1 span { display: block; font-size: clamp(45px, 8.7vw, 94px); line-height: 1.04; white-space: nowrap; }
 #resultScore { margin-top: 6px; font-size: 18px; line-height: 1.35; letter-spacing: .02em; filter: var(--ink-blur); }
-#again { min-width: 190px; min-height: 53px; margin-top: auto; padding: 13px 32px; font-size: 19px; }
+.result-actions { gap: 12px; margin-top: auto; }
+.result-actions .button { min-width: 190px; min-height: 53px; padding: 13px 24px; font-size: 19px; }
 
 .glints { display: none; position: fixed; inset: 0; z-index: 20; overflow: hidden; pointer-events: none; }
 .glints.on { display: block; }
@@ -350,7 +351,7 @@ body:not(.arrived) .instrument { opacity: .01; }
   .result h1 { font-size: clamp(25px, 6.5vw, 38px); }
   .result h1 span { font-size: clamp(31px, 10.8vw, 65px); }
   #resultScore { margin-top: 4px; font-size: 16px; }
-  #again { min-width: 172px; min-height: 48px; padding: 13px 32px; font-size: 17px; }
+  .result-actions .button { min-width: min(172px, 42vw); min-height: 48px; padding: 13px 12px; font-size: 17px; }
 
   .glints i:nth-child(1) { left: 8%; top: 30%; --size: clamp(48px, 15vw, 82px); }
   .glints i:nth-child(2) { left: 93%; top: 38%; --size: clamp(40px, 12vw, 60px); }

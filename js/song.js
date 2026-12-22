@@ -1,5 +1,4 @@
-// "We Wish You a Merry Christmas" in 3/4, transposed down a perfect fifth so
-// that it fits the eight cookie pitches, C4 to C5.
+// The two songs and their timing rules. Both fit the eight cookie pitches, C4 to C5.
 
 export const FREQUENCIES = {
   C: 261.626, D: 293.665, E: 329.628, F: 349.228,
@@ -7,7 +6,9 @@ export const FREQUENCIES = {
 };
 
 // Each phrase: notes, then their lengths in beats.
-const PHRASES = [
+
+// "We Wish You a Merry Christmas" in 3/4, transposed down a perfect fifth.
+const MERRY_CHRISTMAS = [
   ['C', [1]], // upbeat: "We"
   ['F F G F E', [1, .5, .5, .5, .5]], ['D D D', [1, 1, 1]],
   ['G G A G F', [1, .5, .5, .5, .5]], ['E C C', [1, 1, 1]],
@@ -18,30 +19,56 @@ const PHRASES = [
   ['D G E', [1, 1, 1]], ['F', [2]], // followed by a one-beat rest
 ];
 
-export const BEAT = 60 / 50;     // seconds per beat while playing
-const FINALE_BEAT = 60 / 100;    // the finale runs at double speed
+// The "Jingle Bells" chorus in 4/4, in F major.
+const JINGLE_BELLS = [
+  ['A A A', [1, 1, 2]], ['A A A', [1, 1, 2]],
+  ['A C5 F G', [1, 1, 1.5, .5]], ['A', [4]],
+  ['Bb Bb Bb Bb', [1, 1, 1.5, .5]], ['Bb A A A A', [1, 1, 1, .5, .5]],
+  ['A G G A', [1, 1, 1, 1]], ['G C5', [2, 2]],
+  ['A A A', [1, 1, 2]], ['A A A', [1, 1, 2]],
+  ['A C5 F G', [1, 1, 1.5, .5]], ['A', [4]],
+  ['Bb Bb Bb Bb', [1, 1, 1.5, .5]], ['Bb A A A A', [1, 1, 1, .5, .5]],
+  ['C5 C5 Bb G', [1, 1, 1, 1]], ['F', [4]],
+];
+
 const HIT_WINDOW = .28;          // how early or late a tap can be, in seconds
 export const PERFECT_WINDOW = .115;
-const GAME_NOTES = 30;           // the challenge ends on the first "Year"
 
-let beats = 0;
-const melody = PHRASES.flatMap(([notes, lengths]) => notes.split(' ').map((note, i) => {
-  const beat = beats;
-  beats += lengths[i];
-  return { note, beat };
-}));
+/**
+ * @param beat       seconds per beat while playing
+ * @param finaleBeat seconds per beat when the cookies perform it at the end
+ * @param meter      beats per bar, for the accented tick
+ * @param upbeat     beats before the first full bar
+ * @param gameNotes  how many notes the challenge uses; all of them if left out
+ * @param rest       beats of silence before the finale repeats
+ */
+function createLevel({ title, phrases, beat, finaleBeat, meter, upbeat = 0, gameNotes, rest = 0 }) {
+  let beats = 0;
+  const melody = phrases.flatMap(([notes, lengths]) => notes.split(' ').map((note, i) => {
+    const at = beats;
+    beats += lengths[i];
+    return { note, at };
+  }));
 
-// Neighbouring notes must not share a tap window, so eighth notes get narrower ones.
-export const gameSong = melody.slice(0, GAME_NOTES).map(({ note, beat }, i) => {
-  const previous = melody[i - 1], next = melody[i + 1];
+  // Neighbouring notes must not share a tap window, so quick notes get narrower ones.
+  const reach = (a, b) => (a && b ? Math.min(HIT_WINDOW, (b.at - a.at) * beat * .49) : HIT_WINDOW);
+  const gameSong = melody.slice(0, gameNotes).map((n, i) => ({
+    note: n.note,
+    time: n.at * beat,
+    before: reach(melody[i - 1], n),
+    after: reach(n, melody[i + 1]),
+  }));
+
   return {
-    note,
-    time: beat * BEAT,
-    before: Math.min(HIT_WINDOW, previous ? (beat - previous.beat) * BEAT * .49 : HIT_WINDOW),
-    after: Math.min(HIT_WINDOW, (next.beat - beat) * BEAT * .49),
+    title, beat, meter, upbeat, gameSong,
+    gameEndTime: gameSong.at(-1).time + .5,
+    finaleSong: melody.map(({ note, at }) => ({ note, time: at * finaleBeat })),
+    finaleLength: (beats + rest) * finaleBeat,
   };
-});
-export const gameEndTime = gameSong.at(-1).time + .5;
+}
 
-export const finaleSong = melody.map(({ note, beat }) => ({ note, time: beat * FINALE_BEAT }));
-export const finaleLength = (beats + 1) * FINALE_BEAT;
+export const LEVELS = [
+  // The challenge ends on the first "Year".
+  createLevel({ title: 'We Wish You a Merry Christmas', phrases: MERRY_CHRISTMAS, beat: 60 / 50, finaleBeat: 60 / 100, meter: 3, upbeat: 1, gameNotes: 30, rest: 1 }),
+  createLevel({ title: 'Jingle Bells', phrases: JINGLE_BELLS, beat: 60 / 88, finaleBeat: 60 / 150, meter: 4 }),
+];
