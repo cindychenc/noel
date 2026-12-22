@@ -1,6 +1,5 @@
 // The tin of cookies: builds the eight cookie keys, measures where they sit,
 // and plays their bounces and landings.
-import { BEAT } from './song.js';
 
 // Position and size are in thousandths of the packing area. `cell` is the
 // cookie's rectangle in assets/cookies.webp, and `fit` is how far the artwork
@@ -44,13 +43,12 @@ function createArt({ cell: [x, y, w, h], fit }, boxW, boxH) {
 /** Build the keys. `onPress(key, time)` runs on every tap, click or Enter. */
 export function buildTin(onPress) {
   for (const cookie of COOKIES) {
-    const { note, type, name, box: [x, y, w, h], angle = 0 } = cookie;
+    const { note, type, box: [x, y, w, h], angle = 0 } = cookie;
     const el = document.createElement('button');
     el.type = 'button';
     el.className = 'cookie';
     el.dataset.note = note;
     el.dataset.type = type;
-    el.setAttribute('aria-label', `${name}, note ${SPOKEN[note] ?? note}`);
     Object.assign(el.style, { left: `${x / 10}%`, top: `${y / 10}%`, width: `${w / 10}%`, height: `${h / 10}%`, rotate: `${angle}deg` });
 
     const art = createArt(cookie, w, h);
@@ -61,7 +59,7 @@ export function buildTin(onPress) {
     el.append(art, spark);
     keys.append(el);
 
-    const key = { note, type, angle, cookie, el, art, spark, bounces: 0 };
+    const key = { note, sound: note, type, angle, cookie, el, art, spark, bounces: 0 };
     keyByNote.set(note, key);
 
     // Pointer-down answers a finger immediately. Click is left for keyboards and screen readers.
@@ -82,7 +80,18 @@ export function buildTin(onPress) {
 // ---- Measuring ----
 
 let measured = null;
+let beat = 1; // seconds per beat of the current song
 export function forgetMeasurements() { measured = null; }
+
+/** Set up the cookies for a level: their pitches, and how fast they fall. */
+export function tuneTin(level) {
+  for (const key of keyByNote.values()) {
+    key.sound = level.tuning[key.note] ?? key.note;
+    key.el.setAttribute('aria-label', `${key.cookie.name}, note ${SPOKEN[key.sound] ?? key.sound}`);
+  }
+  beat = level.beat; // faster songs need faster falls, to keep repeated cookies in one lane apart
+  forgetMeasurements();
+}
 
 /** Where each cookie is on screen. Read once and reused until the layout changes. */
 export function measure() {
@@ -97,7 +106,7 @@ export function measure() {
     const centerY = area.top + y * unitY + height / 2;
     const size = Math.max(54, Math.min(158, Math.min(width, height) * 1.02));
     // A little faster in the shortest lanes, to keep neighbouring large cookies apart.
-    const lead = Math.min(FALL_SECONDS, Math.max(1.18, (centerY + size / 2) * BEAT * .5 / (size * .8)));
+    const lead = Math.min(FALL_SECONDS, Math.max(1.18, (centerY + size / 2) * beat * .5 / (size * .8)));
     slots.set(note, { x: area.left + x * unitX + width / 2, y: centerY, width, height, size, lead });
   }
   measured = { slots, tin: { x: frame.left + frame.width / 2, y: frame.top + frame.height / 2, width: frame.width, height: frame.height } };

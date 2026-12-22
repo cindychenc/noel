@@ -1,8 +1,8 @@
 // Game flow: gift → opening → packing → ready → playing → result.
-import { BEAT, PERFECT_WINDOW, finaleLength, finaleSong, gameEndTime, gameSong } from './song.js';
+import { LEVELS, PERFECT_WINDOW } from './song.js';
 import * as audio from './audio.js';
 import * as effects from './effects.js';
-import { FallingCookie, bounce, buildTin, forgetMeasurements, glideTin, keyByNote, measure, setAnticipation, showHint } from './tin.js';
+import { FallingCookie, bounce, buildTin, forgetMeasurements, glideTin, keyByNote, measure, setAnticipation, showHint, tuneTin } from './tin.js';
 
 const $ = id => document.getElementById(id);
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
@@ -62,6 +62,25 @@ function showReady() {
   setStage('ready');
 }
 
+// ---- Levels ----
+
+// What the card says before each level: a title, then the lines under it.
+const CARDS = [
+  ['Baked some cookies for you', 'Turn on your sound.', 'Tap to pack the cookie when it drops.'],
+  ['Joy to the World', 'This one uses every cookie.', 'Watch for the quick little runs.'],
+];
+let level = LEVELS[0];
+
+function chooseLevel(next) {
+  level = next;
+  tuneTin(level);
+  document.body.dataset.level = LEVELS.indexOf(level) + 1; // style.css gives level 2 a darker backdrop
+  const [title, ...lines] = CARDS[LEVELS.indexOf(level)];
+  $('soundHint').textContent = title;
+  $('feedback').innerHTML = lines.join('<br>');
+  $('otherLevel').textContent = level === LEVELS[0] ? 'Play level 2' : 'Play level 1';
+}
+
 // ---- Playing ----
 
 let game = null;
@@ -75,7 +94,7 @@ function startGame(event) {
   game = {
     countdownEnd,
     // Song time zero: the first cookie lands one full fall after the count-in.
-    start: countdownEnd + measure().slots.get(gameSong[0].note).lead * 1000,
+    start: countdownEnd + measure().slots.get(level.gameSong[0].note).lead * 1000,
     next: 0,          // the note a tap is judged against
     spawned: 0,
     falling: new Map(), // song index → FallingCookie
@@ -115,36 +134,36 @@ function countIn(now) {
 function advance(elapsed) {
   if (!$('countdown').hidden) {
     $('countdown').hidden = true;
-    tell(gameSong[0].note, 'Tap when it lands', 'cue');
+    tell(level.gameSong[0].note, 'Tap when it lands', 'cue');
   }
 
-  const beat = Math.floor(elapsed / BEAT);
+  const beat = Math.floor(elapsed / level.beat);
   if (beat >= 0 && beat !== game.beat) {
     game.beat = beat;
-    audio.play((beat - 1) % 3 === 0 ? 'accent' : 'tick');
+    audio.play((beat - level.upbeat) % level.meter === 0 ? 'accent' : 'tick');
   }
 
   const missed = settleExpired(elapsed);
   if (missed) tell(missed.note, 'Missed a beat', 'error');
 
   const { slots } = measure();
-  for (let i = game.spawned; i < gameSong.length; i++) {
-    const n = gameSong[i];
+  for (let i = game.spawned; i < level.gameSong.length; i++) {
+    const n = level.gameSong[i];
     // Lanes differ in length, so a later note can start falling before an earlier one.
     if (i >= game.next && !game.falling.has(i) && elapsed >= n.time - slots.get(n.note).lead) game.falling.set(i, new FallingCookie(n, elapsed));
     if (n.time - elapsed > 3) break;
   }
-  while (game.spawned < gameSong.length && (game.falling.has(game.spawned) || game.spawned < game.next)) game.spawned++;
+  while (game.spawned < level.gameSong.length && (game.falling.has(game.spawned) || game.spawned < game.next)) game.spawned++;
 
   updateAnticipation(elapsed);
-  if (game.next === gameSong.length && elapsed >= gameEndTime) finishGame();
+  if (game.next === level.gameSong.length && elapsed >= level.gameEndTime) finishGame();
 }
 
 function updateAnticipation(elapsed) {
   const soon = new Set(), ready = new Set();
-  for (let i = game.next; i < gameSong.length && gameSong[i].time - elapsed <= ANTICIPATION; i++) {
-    soon.add(gameSong[i].note);
-    if (gameSong[i].time - elapsed <= gameSong[i].before) ready.add(gameSong[i].note);
+  for (let i = game.next; i < level.gameSong.length && level.gameSong[i].time - elapsed <= ANTICIPATION; i++) {
+    soon.add(level.gameSong[i].note);
+    if (level.gameSong[i].time - elapsed <= level.gameSong[i].before) ready.add(level.gameSong[i].note);
   }
   for (const note of keyByNote.keys()) setAnticipation(note, soon.has(note), ready.has(note));
 }
@@ -152,8 +171,8 @@ function updateAnticipation(elapsed) {
 /** Count every note whose time has passed as missed. Returns the last one. */
 function settleExpired(elapsed) {
   let expired = null;
-  while (game.next < gameSong.length && elapsed > gameSong[game.next].time + gameSong[game.next].after) {
-    expired = gameSong[game.next];
+  while (game.next < level.gameSong.length && elapsed > level.gameSong[game.next].time + level.gameSong[game.next].after) {
+    expired = level.gameSong[game.next];
     settle('miss');
   }
   return expired;
@@ -162,7 +181,7 @@ function settleExpired(elapsed) {
 /** @param {'perfect' | 'good' | 'miss'} result */
 function settle(result) {
   const index = game.next++;
-  const { note } = gameSong[index];
+  const { note } = level.gameSong[index];
   const { slots, tin } = measure();
   const cookie = game.falling.get(index);
   game.falling.delete(index);
@@ -190,9 +209,9 @@ function press(key, time = performance.now()) {
 
   const elapsed = game && time >= game.countdownEnd ? (time - game.start) / 1000 : null;
   if (elapsed !== null) settleExpired(elapsed);
-  const target = elapsed !== null && gameSong[game.next];
+  const target = elapsed !== null && level.gameSong[game.next];
   if (!target) { // free play before the song, in the count-in, or after the last note
-    audio.play(key.note);
+    audio.play(key.sound);
     bounce(key, 'tap');
     return;
   }
@@ -200,24 +219,24 @@ function press(key, time = performance.now()) {
   const error = elapsed - target.time;
   const early = error < -target.before;
   if (early || key.note !== target.note) {
-    audio.play(key.note);
+    audio.play(key.sound);
     bounce(key, 'tap');
     if (!early) settle('miss');
     tell(key.note, early ? 'Too early!' : 'Wrong cookie!', 'error');
     return;
   }
   const perfect = Math.abs(error) <= PERFECT_WINDOW;
-  audio.play(key.note, { pop: true });
+  audio.play(key.sound, { pop: true });
   settle(perfect ? 'perfect' : 'good');
   tell(key.note, perfect ? 'Perfect!' : 'Nice timing!', 'success');
 }
 
 function finishGame() {
   const { hits } = game;
-  const percent = Math.round(hits / gameSong.length * 100);
+  const percent = Math.round(hits / level.gameSong.length * 100);
   stopGame();
   $('resultScore').textContent = `Your cookie score: ${percent}%`;
-  $('resultScore').setAttribute('aria-label', `Your cookie score: ${percent} percent, ${hits} of ${gameSong.length} notes matched`);
+  $('resultScore').setAttribute('aria-label', `Your cookie score: ${percent} percent, ${hits} of ${level.gameSong.length} notes matched`);
   setStage('result');
   startFinale();
 }
@@ -228,7 +247,7 @@ let finale = null;
 
 function startFinale() {
   finale = { start: performance.now() + 100, next: 0, pausedAt: null, frame: requestAnimationFrame(finaleFrame) };
-  announce('The cookies are performing We Wish You a Merry Christmas.');
+  announce(`The cookies are performing ${level.title}.`);
   effects.startSnow();
   effects.holidayBurst(measure().tin);
 }
@@ -242,13 +261,14 @@ function stopFinale() {
 
 function finaleFrame(now) {
   const elapsed = (now - finale.start) / 1000;
-  while (finale.next < finaleSong.length && elapsed >= finaleSong[finale.next].time) {
-    const { note } = finaleSong[finale.next++];
-    audio.play(note);
-    bounce(keyByNote.get(note), 'perform');
+  while (finale.next < level.finaleSong.length && elapsed >= level.finaleSong[finale.next].time) {
+    const { note } = level.finaleSong[finale.next++];
+    const key = keyByNote.get(note);
+    audio.play(key.sound);
+    bounce(key, 'perform');
   }
-  if (elapsed >= finaleLength) {
-    finale.start += finaleLength * 1000;
+  if (elapsed >= level.finaleLength) {
+    finale.start += level.finaleLength * 1000;
     finale.next = 0;
   }
   finale.frame = requestAnimationFrame(finaleFrame);
@@ -294,6 +314,7 @@ function layoutChanged() {
 // ---- Wiring ----
 
 buildTin(press);
+chooseLevel(LEVELS[0]);
 effects.followTin(() => (stage() === 'result' ? null : measure().tin));
 arrive().then(audio.prepare); // synthesising sound first could make the drop stutter
 
@@ -301,6 +322,10 @@ $('giftStart').addEventListener('click', openGift);
 $('start').addEventListener('click', startGame);
 $('restart').addEventListener('click', startGame);
 $('again').addEventListener('click', showReady);
+$('otherLevel').addEventListener('click', () => {
+  chooseLevel(level === LEVELS[0] ? LEVELS[1] : LEVELS[0]);
+  showReady();
+});
 
 // Letter keys play their notes. Shift+C is the higher C.
 document.addEventListener('keydown', event => {
