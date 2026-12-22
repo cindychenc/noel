@@ -54,7 +54,8 @@ const AudioContextClass = window.AudioContext || window.webkitAudioContext;
 const buffers = new Map();
 let context = null;
 let unlocked = false;
-let stale = false;     // the page was left since the last tap, so the context can't be trusted
+let stale = false;     // the page was left since the last tap, so sound needs a tap to return
+let broken = false;    // the last tap failed to start the context, so replace it on the next one
 let resumedAt = -Infinity; // when we last asked the context to resume
 let tappedAt = -Infinity;  // when a tap last asked for sound
 
@@ -112,7 +113,7 @@ function playMedia(name) {
 
 // ---- Public API ----
 
-export const isSilent = () => !unlocked || (needsMedia ? !mediaReady : stale || context?.state !== 'running');
+export const isSilent = () => !unlocked || (needsMedia ? !mediaReady : stale || broken || context?.state !== 'running');
 
 /** Browsers only allow sound after a real tap. Call this from that tap. */
 export function unlock() {
@@ -125,16 +126,25 @@ export function unlock() {
     media.play().then(() => { mediaReady = true; media.pause(); }).catch(() => {});
   }
   if (needsMedia) return;
-  if (stale) {
-    // After a trip to the background, iPhones can leave a context that never
-    // resumes, or that claims to run in silence. A new one always works.
+  if (broken) {
     context?.close().catch(() => {});
     context = null;
-    stale = false;
+    broken = false;
   }
+  stale = false;
   tappedAt = performance.now();
   resumedAt = -Infinity; // an earlier attempt without a tap may hang for good, so always retry
   wake();
+  checkClock();
+}
+
+/** Some iPhones leave a context that never resumes, or says it runs while its clock stands still. */
+function checkClock() {
+  const checked = context;
+  const time = checked.currentTime;
+  setTimeout(() => {
+    if (checked === context && !document.hidden && !stale && checked.currentTime === time) broken = true;
+  }, 400);
 }
 
 /** Restart the audio engine after the browser suspended it. */
@@ -149,7 +159,8 @@ export function wake() {
 document.addEventListener('visibilitychange', () => {
   if (!document.hidden || !context) return;
   stale = true;
-  context.suspend().catch(() => {}); // leaving in a known state gives resume() its best chance
+  // Safari can come back "running" but silent. Suspending here and resuming on return avoids that.
+  context.suspend().catch(() => {});
 });
 
 export function play(name, { pop = false } = {}) {
