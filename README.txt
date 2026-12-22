@@ -17,7 +17,7 @@ style.css      Layout for each stage of the game, and the CSS animations.
                When you change it, raise the ?v= number in index.html so that
                returning visitors get the new version.
 js/main.js     Game flow: gift, packing, countdown, scoring, finale.
-js/song.js     The two songs (one per level) and the timing rules.
+js/song.js     The three songs (one per level) and the timing rules.
 js/tin.js      The cookies: positions, bounces, falling notes.
 js/audio.js    All sounds, synthesised in the browser.
 js/effects.js  Crumbs, sparkles, burst and snow, drawn on one canvas.
