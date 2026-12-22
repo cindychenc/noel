@@ -223,6 +223,30 @@ main {
 .gift-tag p { margin-bottom: 2cqw; color: #59644f; font-size: clamp(19px, 4.8cqw, 33px); line-height: 1.18; letter-spacing: .012em; filter: var(--ink-blur); }
 .gift-tag .button { min-width: 0; min-height: 34px; padding: 1.8cqw 3.6cqw; font-size: clamp(11px, 2.6cqw, 16px); letter-spacing: .015em; white-space: nowrap; }
 
+/* On arrival the wrapped tin drops in, and the landing sets the tag swinging from
+   the bow. js/main.js adds .arrived once the artwork is ready to show. Until then
+   the tin is drawn but too faint to see: Safari needs so long to draw a hidden one
+   that the drop would be over before it appeared. */
+body:not(.arrived) .instrument { opacity: .01; }
+[data-stage="gift"].arrived .instrument { transform-origin: 50% 100%; animation: drop-tin 1.05s both; }
+[data-stage="gift"].arrived .gift-tag { animation: swing-tag 2.5s both; }
+@keyframes drop-tin {
+  0% { transform: translate3d(0, -100vh, 0); animation-timing-function: cubic-bezier(.45, .05, .75, .6); }
+  52% { transform: translate3d(0, 0, 0) scale(1.03, .96); animation-timing-function: cubic-bezier(.2, .7, .4, 1); }
+  70% { transform: translate3d(0, -16px, 0) scale(.99, 1.01); animation-timing-function: cubic-bezier(.5, 0, .8, .5); }
+  86% { transform: translate3d(0, 0, 0) scale(1.01, .99); animation-timing-function: ease-out; }
+  100% { transform: none; }
+}
+@keyframes swing-tag { /* lands at 22%, together with the tin */
+  0% { transform: rotate(-8deg); animation-timing-function: ease-in; }
+  22% { transform: rotate(-2deg); animation-timing-function: ease-in-out; }
+  36% { transform: rotate(-15deg); animation-timing-function: ease-in-out; }
+  52% { transform: rotate(-3.5deg); animation-timing-function: ease-in-out; }
+  68% { transform: rotate(-11deg); animation-timing-function: ease-in-out; }
+  84% { transform: rotate(-6.5deg); animation-timing-function: ease-in-out; }
+  100% { transform: rotate(-8deg); }
+}
+
 /* The ears tighten, the loose ends extend, and the ink fades. Each piece fades on
    its own: Safari garbles moving pieces inside a parent that is fading. */
 .ribbon i, .gift-tag { will-change: transform, opacity; }
@@ -362,6 +386,7 @@ main {
   .art { transition: none; }
   .cookie.anticipate .art { scale: 1; }
   .cookie-hint { animation: none; }
+  [data-stage="gift"].arrived :is(.instrument, .gift-tag) { animation: none; }
   [data-stage="opening"] :is(.ribbon i, .ribbon .string, .gift-tag) { animation: quiet-fade .22s ease-out both; }
   [data-stage="opening"] .cookie, [data-stage="packing"] .cookie { animation: none; }
 }

@@ -22,6 +22,23 @@ function setStage(next) {
   });
 }
 
+// ---- Arriving ----
+
+/** Drop the tin in once its artwork is ready, or after a moment on a slow connection. */
+async function arrive() {
+  const artwork = ['tin', 'cookies', 'ribbon-bands', 'ribbon-bow', 'lace-soft'].map(name => {
+    const image = new Image();
+    image.src = `assets/${name}.webp`;
+    return image.decode();
+  });
+  await Promise.race([
+    Promise.allSettled([...artwork, document.fonts.load('16px "Jingle Ink"')]),
+    new Promise(resolve => setTimeout(resolve, 4000)),
+  ]);
+  await new Promise(resolve => setTimeout(resolve, 350)); // time to draw everything once, see .arrived in style.css
+  document.body.classList.add('arrived');
+}
+
 // ---- Opening the gift ----
 
 let openTimer = 0;
@@ -278,7 +295,7 @@ function layoutChanged() {
 
 buildTin(press);
 effects.followTin(() => (stage() === 'result' ? null : measure().tin));
-audio.prepare();
+arrive().then(audio.prepare); // synthesising sound first could make the drop stutter
 
 $('giftStart').addEventListener('click', openGift);
 $('start').addEventListener('click', startGame);
