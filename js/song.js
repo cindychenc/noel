@@ -34,19 +34,13 @@ const JOY_TO_THE_WORLD = [
 ];
 
 // "Jingle Bell Rock" in 4/4 with swung eighths, in C major, so the Bb cookie sounds
-// as B here too. The notes come from Cindy's recording, with harmony added below. It
-// plays twice, with more pairs the second time.
+// as B here too. The notes come from Cindy's recording, with harmony added below.
 const L = 2 / 3, S = 1 / 3; // the long and short halves of a swung beat
 const JINGLE_BELL_ROCK = [
   ['C5 C5 E+C5', [L, S, 1]], ['Bb Bb D+Bb', [L, S, 1]], ['A Bb A C+E', [L, S, L, S + 2]],
   ['A Bb A E G', [L, 1, S, 1, 1]], ['A Bb A D+F', [L, S, 1, 2]],
   ['D E F G A G', [L, 1, S, L, 1, S]], ['D E F E+G', [L, S, L, S + 2]],
   ['A A Bb G E+C5', [L, S, 1, 1, 1]],
-
-  ['E+C5 C5 E+C5', [L, S, 1]], ['D+Bb Bb D+Bb', [L, S, 1]], ['C+A Bb A C+E', [L, S, L, S + 2]],
-  ['C+A D+Bb A C+E E+G', [L, 1, S, 1, 1]], ['F+A Bb F+A D+F', [L, S, 1, 2]],
-  ['D E F E+G F+A G', [L, 1, S, L, 1, S]], ['D E F E+G', [L, S, L, S + 2]],
-  ['F+A A D+Bb E+G E+C5', [L, S, 1, 1, 1]],
 ];
 
 const HIT_WINDOW = .28;          // how early or late a tap can be, in seconds
