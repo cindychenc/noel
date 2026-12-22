@@ -80,7 +80,7 @@ export function buildTin(onPress) {
 // ---- Measuring ----
 
 let measured = null;
-let beat = 1; // seconds per beat of the current song
+let laneGap = .6; // shortest time between two cookies in one lane, in seconds
 export function forgetMeasurements() { measured = null; }
 
 /** Set up the cookies for a level: their pitches, and how fast they fall. */
@@ -89,7 +89,7 @@ export function tuneTin(level) {
     key.sound = level.tuning[key.note] ?? key.note;
     key.el.setAttribute('aria-label', `${key.cookie.name}, note ${SPOKEN[key.sound] ?? key.sound}`);
   }
-  beat = level.beat; // faster songs need faster falls, to keep repeated cookies in one lane apart
+  laneGap = level.laneGap; // faster songs need faster falls, to keep repeated cookies in one lane apart
   forgetMeasurements();
 }
 
@@ -106,7 +106,7 @@ export function measure() {
     const centerY = area.top + y * unitY + height / 2;
     const size = Math.max(54, Math.min(158, Math.min(width, height) * 1.02));
     // A little faster in the shortest lanes, to keep neighbouring large cookies apart.
-    const lead = Math.min(FALL_SECONDS, Math.max(1.18, (centerY + size / 2) * beat * .5 / (size * .8)));
+    const lead = Math.min(FALL_SECONDS, Math.max(1.18, (centerY + size / 2) * laneGap / (size * .8)));
     slots.set(note, { x: area.left + x * unitX + width / 2, y: centerY, width, height, size, lead });
   }
   measured = { slots, tin: { x: frame.left + frame.width / 2, y: frame.top + frame.height / 2, width: frame.width, height: frame.height } };
@@ -199,11 +199,12 @@ function crumble(direction) {
 /** A cookie dropping onto its match. The whole fall is one browser-driven animation. */
 export class FallingCookie {
   /** @param elapsed song time now, in seconds */
-  constructor({ note, time, after }, elapsed) {
+  constructor({ note, time, after, paired }, elapsed) {
     Object.assign(this, { note, time, after });
     this.key = keyByNote.get(note);
     this.el = spares.get(note)?.pop() ?? this.#create();
     this.el.hidden = false;
+    this.el.classList.toggle('paired', paired);
     this.fall(elapsed);
   }
 
@@ -243,6 +244,7 @@ export class FallingCookie {
 
   land(correct) {
     this.motion.cancel();
+    this.el.classList.remove('paired');
     this.el.style.transform = this.#place(this.slot, this.slot.y, 1);
     const frames = reducedMotion.matches ? [{ opacity: 1 }, { opacity: 0 }]
       : correct ? MERGE : crumble(this.slot.x < innerWidth / 2 ? -1 : 1);

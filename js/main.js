@@ -68,17 +68,19 @@ function showReady() {
 const CARDS = [
   ['Baked some cookies for you', 'Turn on your sound.', 'Tap to pack the cookie when it drops.'],
   ['Joy to the World', 'This one uses every cookie.', 'Watch for the quick little runs.'],
+  ['Good King Wenceslas', 'The last one has harmony.', 'Tap glowing cookies two at a time.'],
 ];
 let level = LEVELS[0];
+const levelAfter = current => LEVELS[(LEVELS.indexOf(current) + 1) % LEVELS.length]; // after the last comes the first
 
 function chooseLevel(next) {
   level = next;
   tuneTin(level);
-  document.body.dataset.level = LEVELS.indexOf(level) + 1; // style.css gives level 2 a darker backdrop
+  document.body.dataset.level = LEVELS.indexOf(level) + 1; // style.css makes the backdrop darker level by level
   const [title, ...lines] = CARDS[LEVELS.indexOf(level)];
   $('soundHint').textContent = title;
   $('feedback').innerHTML = lines.join('<br>');
-  $('otherLevel').textContent = level === LEVELS[0] ? 'Play level 2' : 'Play level 1';
+  $('otherLevel').textContent = `Play level ${LEVELS.indexOf(levelAfter(level)) + 1}`;
 }
 
 // ---- Playing ----
@@ -95,7 +97,8 @@ function startGame(event) {
     countdownEnd,
     // Song time zero: the first cookie lands one full fall after the count-in.
     start: countdownEnd + measure().slots.get(level.gameSong[0].note).lead * 1000,
-    next: 0,          // the note a tap is judged against
+    next: 0,          // the first note not settled yet
+    settled: new Set(), // song indexes already hit or missed; a pair can settle in either order
     spawned: 0,
     falling: new Map(), // song index → FallingCookie
     hits: 0,
@@ -150,10 +153,10 @@ function advance(elapsed) {
   for (let i = game.spawned; i < level.gameSong.length; i++) {
     const n = level.gameSong[i];
     // Lanes differ in length, so a later note can start falling before an earlier one.
-    if (i >= game.next && !game.falling.has(i) && elapsed >= n.time - slots.get(n.note).lead) game.falling.set(i, new FallingCookie(n, elapsed));
+    if (!game.settled.has(i) && !game.falling.has(i) && elapsed >= n.time - slots.get(n.note).lead) game.falling.set(i, new FallingCookie(n, elapsed));
     if (n.time - elapsed > 3) break;
   }
-  while (game.spawned < level.gameSong.length && (game.falling.has(game.spawned) || game.spawned < game.next)) game.spawned++;
+  while (game.spawned < level.gameSong.length && (game.falling.has(game.spawned) || game.settled.has(game.spawned))) game.spawned++;
 
   updateAnticipation(elapsed);
   if (game.next === level.gameSong.length && elapsed >= level.gameEndTime) finishGame();
@@ -162,6 +165,7 @@ function advance(elapsed) {
 function updateAnticipation(elapsed) {
   const soon = new Set(), ready = new Set();
   for (let i = game.next; i < level.gameSong.length && level.gameSong[i].time - elapsed <= ANTICIPATION; i++) {
+    if (game.settled.has(i)) continue;
     soon.add(level.gameSong[i].note);
     if (level.gameSong[i].time - elapsed <= level.gameSong[i].before) ready.add(level.gameSong[i].note);
   }
@@ -173,14 +177,15 @@ function settleExpired(elapsed) {
   let expired = null;
   while (game.next < level.gameSong.length && elapsed > level.gameSong[game.next].time + level.gameSong[game.next].after) {
     expired = level.gameSong[game.next];
-    settle('miss');
+    settle(game.next, 'miss');
   }
   return expired;
 }
 
 /** @param {'perfect' | 'good' | 'miss'} result */
-function settle(result) {
-  const index = game.next++;
+function settle(index, result) {
+  game.settled.add(index);
+  while (game.settled.has(game.next)) game.next++;
   const { note } = level.gameSong[index];
   const { slots, tin } = measure();
   const cookie = game.falling.get(index);
@@ -202,6 +207,25 @@ function tell(note, text, kind) {
   showHint(note, text, kind);
 }
 
+/** The song indexes still waiting to be tapped at the next moment: one note, or a pair. */
+function waitingNotes() {
+  const { time } = level.gameSong[game.next];
+  const waiting = [];
+  for (let i = game.next; level.gameSong[i]?.time === time; i++) if (!game.settled.has(i)) waiting.push(i);
+  return waiting;
+}
+
+/** Which of these notes a tap was meant for: its own, or else the closest one. */
+function aimedAt(key, waiting) {
+  const { slots } = measure();
+  const tapped = slots.get(key.note);
+  const distance = i => {
+    const slot = slots.get(level.gameSong[i].note);
+    return Math.hypot(slot.x - tapped.x, slot.y - tapped.y);
+  };
+  return waiting.reduce((best, i) => (distance(i) < distance(best) ? i : best));
+}
+
 function press(key, time = performance.now()) {
   if (stage() !== 'ready' && stage() !== 'playing') return;
   if (audio.isSilent()) audio.unlock();
@@ -209,26 +233,30 @@ function press(key, time = performance.now()) {
 
   const elapsed = game && time >= game.countdownEnd ? (time - game.start) / 1000 : null;
   if (elapsed !== null) settleExpired(elapsed);
-  const target = elapsed !== null && level.gameSong[game.next];
-  if (!target) { // free play before the song, in the count-in, or after the last note
+  if (elapsed === null || game.next === level.gameSong.length) { // free play before the song, in the count-in, or after the last note
     audio.play(key.sound);
     bounce(key, 'tap');
     return;
   }
 
+  const waiting = waitingNotes();
+  const index = aimedAt(key, waiting);
+  const target = level.gameSong[index];
   const error = elapsed - target.time;
   const early = error < -target.before;
   if (early || key.note !== target.note) {
     audio.play(key.sound);
     bounce(key, 'tap');
-    if (!early) settle('miss');
+    if (!early) settle(index, 'miss');
     tell(key.note, early ? 'Too early!' : 'Wrong cookie!', 'error');
     return;
   }
   const perfect = Math.abs(error) <= PERFECT_WINDOW;
   audio.play(key.sound, { pop: true });
-  settle(perfect ? 'perfect' : 'good');
-  tell(key.note, perfect ? 'Perfect!' : 'Nice timing!', 'success');
+  settle(index, perfect ? 'perfect' : 'good');
+  game.pairHits = target.paired && game.pairTime === target.time ? game.pairHits + 1 : 1;
+  game.pairTime = target.time;
+  tell(key.note, game.pairHits === 2 ? 'In harmony!' : perfect ? 'Perfect!' : 'Nice timing!', 'success');
 }
 
 function finishGame() {
@@ -323,7 +351,7 @@ $('start').addEventListener('click', startGame);
 $('restart').addEventListener('click', startGame);
 $('again').addEventListener('click', showReady);
 $('otherLevel').addEventListener('click', () => {
-  chooseLevel(level === LEVELS[0] ? LEVELS[1] : LEVELS[0]);
+  chooseLevel(levelAfter(level));
   showReady();
 });
 
