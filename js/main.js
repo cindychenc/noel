@@ -239,11 +239,17 @@ function press(key, time = performance.now()) {
     return;
   }
 
-  const waiting = waitingNotes();
-  const index = aimedAt(key, waiting);
+  const index = aimedAt(key, waitingNotes());
   const target = level.gameSong[index];
   const error = elapsed - target.time;
   const early = error < -target.before;
+  // Tapping one half of a pair twice should not cost the other half.
+  const again = level.gameSong.some((n, i) => n.time === target.time && n.note === key.note && game.settled.has(i));
+  if (again) {
+    audio.play(key.sound);
+    bounce(key, 'tap');
+    return;
+  }
   if (early || key.note !== target.note) {
     audio.play(key.sound);
     bounce(key, 'tap');
