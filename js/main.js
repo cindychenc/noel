@@ -69,12 +69,14 @@ const CARDS = [
   ['Baked some cookies for you', 'Turn on your sound.', 'Tap to pack the cookie when it drops.'],
   ['Joy to the World', 'This one uses every cookie.', 'Watch for the quick little runs.'],
 ];
+const BAR_COLORS = ['#8b906a', '#365a2e']; // for the browser's own bars, to match style.css
 let level = LEVELS[0];
 
 function chooseLevel(next) {
   level = next;
   tuneTin(level);
-  document.body.dataset.level = LEVELS.indexOf(level) + 1; // style.css gives level 2 a darker backdrop
+  document.body.dataset.level = LEVELS.indexOf(level) + 1; // style.css gives level 2 its own backdrop
+  document.querySelector('meta[name="theme-color"]').content = BAR_COLORS[LEVELS.indexOf(level)];
   const [title, ...lines] = CARDS[LEVELS.indexOf(level)];
   $('soundHint').textContent = title;
   $('feedback').innerHTML = lines.join('<br>');
