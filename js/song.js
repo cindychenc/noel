@@ -34,19 +34,13 @@ const JOY_TO_THE_WORLD = [
 ];
 
 // "Jingle Bell Rock" in 4/4 with swung eighths, in C major, so the Bb cookie sounds
-// as B here too. The notes come from Cindy's recording, with harmony added below. It
-// plays twice, with more pairs the second time.
+// as B here too. The notes come from Cindy's recording, with harmony added below.
 const L = 2 / 3, S = 1 / 3; // the long and short halves of a swung beat
 const JINGLE_BELL_ROCK = [
   ['C5 C5 E+C5', [L, S, 1]], ['Bb Bb D+Bb', [L, S, 1]], ['A Bb A C+E', [L, S, L, S + 2]],
   ['A Bb A E G', [L, 1, S, 1, 1]], ['A Bb A D+F', [L, S, 1, 2]],
   ['D E F G A G', [L, 1, S, L, 1, S]], ['D E F E+G', [L, S, L, S + 2]],
   ['A A Bb G E+C5', [L, S, 1, 1, 1]],
-
-  ['E+C5 C5 E+C5', [L, S, 1]], ['D+Bb Bb D+Bb', [L, S, 1]], ['C+A Bb A C+E', [L, S, L, S + 2]],
-  ['C+A D+Bb A C+E E+G', [L, 1, S, 1, 1]], ['F+A Bb F+A D+F', [L, S, 1, 2]],
-  ['D E F E+G F+A G', [L, 1, S, L, 1, S]], ['D E F E+G', [L, S, L, S + 2]],
-  ['F+A A D+Bb E+G E+C5', [L, S, 1, 1, 1]],
 ];
 
 const HIT_WINDOW = .28;          // how early or late a tap can be, in seconds
@@ -59,9 +53,10 @@ export const PERFECT_WINDOW = .115;
  * @param upbeat     beats before the first full bar
  * @param gameNotes  how many moments of the song the challenge uses; all of them if left out
  * @param tuning     cookies that play a different pitch in this level: { cookie: pitch }
+ * @param names      cookies that are a different cookie in this level: { cookie: name }
  * @param rest       beats of silence before the finale repeats
  */
-function createLevel({ title, phrases, beat, finaleBeat, meter, upbeat = 0, gameNotes, rest = 0, tuning = {} }) {
+function createLevel({ title, phrases, beat, finaleBeat, meter, upbeat = 0, gameNotes, rest = 0, tuning = {}, names = {} }) {
   let beats = 0;
   // One moment is a single note, or a pair to tap together.
   const moments = phrases.flatMap(([notes, lengths]) => notes.split(' ').map((names, i) => {
@@ -89,7 +84,7 @@ function createLevel({ title, phrases, beat, finaleBeat, meter, upbeat = 0, game
   }
 
   return {
-    title, beat, meter, upbeat, tuning, gameSong, laneGap,
+    title, beat, meter, upbeat, tuning, names, gameSong, laneGap,
     gameEndTime: gameSong.at(-1).time + .5,
     finaleSong: moments.flatMap(({ notes, at }) => notes.map(note => ({ note, time: at * finaleBeat }))),
     finaleLength: (beats + rest) * finaleBeat,
@@ -99,6 +94,6 @@ function createLevel({ title, phrases, beat, finaleBeat, meter, upbeat = 0, game
 export const LEVELS = [
   // The challenge ends on the first "Year".
   createLevel({ title: 'We Wish You a Merry Christmas', phrases: MERRY_CHRISTMAS, beat: 60 / 50, finaleBeat: 60 / 100, meter: 3, upbeat: 1, gameNotes: 30, rest: 1 }),
-  createLevel({ title: 'Joy to the World', phrases: JOY_TO_THE_WORLD, beat: 60 / 64, finaleBeat: 60 / 92, meter: 2, rest: 2, tuning: { Bb: 'B' } }),
-  createLevel({ title: 'Jingle Bell Rock', phrases: JINGLE_BELL_ROCK, beat: 60 / 76, finaleBeat: 60 / 120, meter: 4, tuning: { Bb: 'B' } }),
+  createLevel({ title: 'Joy to the World', phrases: JOY_TO_THE_WORLD, beat: 60 / 64, finaleBeat: 60 / 92, meter: 2, rest: 2, tuning: { Bb: 'B' }, names: { C: 'Christmas dog cookie' } }),
+  createLevel({ title: 'Jingle Bell Rock', phrases: JINGLE_BELL_ROCK, beat: 60 / 76, finaleBeat: 60 / 120, meter: 4, tuning: { Bb: 'B' }, names: { C: 'Christmas cat and dog cookie' } }),
 ];
