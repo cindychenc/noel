@@ -201,12 +201,16 @@ function crumble(direction) {
 
 /** A cookie dropping onto its match. The whole fall is one browser-driven animation. */
 export class FallingCookie {
-  /** @param elapsed song time now, in seconds */
-  constructor({ note, time, after, paired }, elapsed) {
+  /**
+   * @param elapsed song time now, in seconds
+   * @param order   place in the song; later cookies fall in front of earlier ones
+   */
+  constructor({ note, time, after, paired }, elapsed, order) {
     Object.assign(this, { note, time, after });
     this.key = keyByNote.get(note);
     this.el = spares.get(note)?.pop() ?? this.#create();
     this.el.hidden = false;
+    this.el.style.zIndex = order;
     this.el.classList.toggle('paired', paired);
     this.fall(elapsed);
   }

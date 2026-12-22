@@ -167,7 +167,7 @@ function advance(elapsed) {
   for (let i = game.spawned; i < level.gameSong.length; i++) {
     const n = level.gameSong[i];
     // Lanes differ in length, so a later note can start falling before an earlier one.
-    if (!game.settled.has(i) && !game.falling.has(i) && elapsed >= n.time - slots.get(n.note).lead) game.falling.set(i, new FallingCookie(n, elapsed));
+    if (!game.settled.has(i) && !game.falling.has(i) && elapsed >= n.time - slots.get(n.note).lead) game.falling.set(i, new FallingCookie(n, elapsed, i));
     if (n.time - elapsed > 3) break;
   }
   while (game.spawned < level.gameSong.length && (game.falling.has(game.spawned) || game.settled.has(game.spawned))) game.spawned++;
