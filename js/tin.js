@@ -191,13 +191,13 @@ const MERGE = [
   { offset: 1, transform: 'scale(.25)', opacity: 0 },
 ].map(frame => ({ ...frame, easing: 'cubic-bezier(.18,.68,.37,1)' }));
 
-function crumble(direction) {
-  return [
-    { offset: 0, transform: 'scale(1.12)', opacity: .76 },
-    { offset: .45, transform: `translateY(8%) rotate(${direction * 12}deg) scale(.78)`, opacity: .43 },
-    { offset: 1, transform: `translate(${direction * 24}%,30%) rotate(${direction * 12}deg) scale(.25)`, opacity: 0 },
-  ].map(frame => ({ ...frame, easing: 'ease-out' }));
-}
+/** A missed cookie hops up and tumbles off to one side: -1 is left, 1 is right. */
+const bounceAway = side => [
+  { offset: 0, transform: 'none', opacity: 1, easing: 'cubic-bezier(.2,.7,.4,1)' },
+  { offset: .32, transform: `translate(${side * 34}%,-36%) rotate(${side * 14}deg) scale(.95)`, easing: 'cubic-bezier(.5,.1,.8,.6)' },
+  { offset: .65, opacity: 1 },
+  { offset: 1, transform: `translate(${side * 100}%,75%) rotate(${side * 50}deg) scale(.7)`, opacity: 0 },
+];
 
 /** A cookie dropping onto its match. The whole fall is one browser-driven animation. */
 export class FallingCookie {
@@ -251,12 +251,14 @@ export class FallingCookie {
   resume() { this.motion.play(); }
 
   land(correct) {
+    // A hit lands exactly on its match. A miss bounces off from wherever it has got to.
+    const place = correct ? this.#place(this.slot, this.slot.y, 1) : getComputedStyle(this.el).transform;
     this.motion.cancel();
     this.el.classList.remove('paired');
-    this.el.style.transform = this.#place(this.slot, this.slot.y, 1);
+    this.el.style.transform = place;
     const frames = reducedMotion.matches ? [{ opacity: 1 }, { opacity: 0 }]
-      : correct ? MERGE : crumble(this.slot.x < innerWidth / 2 ? -1 : 1);
-    const landing = this.el.firstChild.animate(frames, { duration: correct ? 310 : 350, fill: 'forwards' });
+      : correct ? MERGE : bounceAway(this.slot.x < innerWidth / 2 ? -1 : 1);
+    const landing = this.el.firstChild.animate(frames, { duration: correct ? 310 : 620, fill: 'forwards' });
     landing.onfinish = () => { landing.cancel(); this.remove(); };
   }
 

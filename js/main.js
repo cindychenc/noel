@@ -81,7 +81,7 @@ const CARDS = [
   ['Joy to the World', 'This one uses every cookie.', 'Watch for the quick little runs.'],
   ['Jingle Bell Rock', 'The last one has harmony.', 'Tap glowing cookies two at a time.'],
 ];
-const BAR_COLORS = ['#8b906a', '#365a2e', '#8f2020']; // for the browser's own bars, to match style.css
+const BAR_COLORS = ['#8b906a', '#365a2e', '#961f1f']; // for the browser's own bars, to match style.css
 let level = LEVELS[0];
 const levelAfter = current => LEVELS[LEVELS.indexOf(current) + 1]; // undefined after the last one
 

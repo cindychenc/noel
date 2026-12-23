@@ -51,18 +51,18 @@ h1, p { margin: 0; font-weight: 400; }
 
 /* ---------- Backdrop: large faded ink stars ---------- */
 
-.paper-stars { position: fixed; inset: 0; z-index: -1; overflow: hidden; contain: strict; pointer-events: none; will-change: transform; }
+.paper-stars { --star: url("assets/star.webp"); position: fixed; inset: 0; z-index: -1; overflow: hidden; contain: strict; pointer-events: none; will-change: transform; }
 .paper-stars i {
   position: absolute; left: var(--x); top: var(--y);
   width: calc(var(--size) * 1.333); aspect-ratio: 1; /* the image has room for the soft edge */
   transform: translate(-50%, -50%) rotate(var(--tilt));
   opacity: var(--strength); background: var(--color);
-  -webkit-mask: url("assets/star.webp") center / 100% 100% no-repeat;
-  mask: url("assets/star.webp") center / 100% 100% no-repeat;
+  -webkit-mask: var(--star) center / 100% 100% no-repeat;
+  mask: var(--star) center / 100% 100% no-repeat;
 }
 @supports (mask-composite: intersect) {
   .paper-stars i {
-    mask-image: url("assets/star.webp"), url("assets/ink-grain.webp");
+    mask-image: var(--star), url("assets/ink-grain.webp");
     mask-size: 100% 100%, 220px 220px;
     mask-repeat: no-repeat, repeat;
     mask-composite: intersect;
@@ -73,22 +73,45 @@ h1, p { margin: 0; font-weight: 400; }
 .paper-stars i:nth-child(3) { --x: 9%; --y: 103%; --size: clamp(430px, 66vw, 980px); --tilt: -24deg; --color: #eee0b1; --strength: .43; }
 .paper-stars i:nth-child(4) { --x: 96%; --y: 78%; --size: clamp(390px, 59vw, 860px); --tilt: 22deg; --color: #4b6142; --strength: .34; }
 
-/* Level 2 is green and level 3 is red, each with a picture that has its own stars.
-   It fades in as a layer of its own, which phones do cheaply, and loads after the tin
-   has arrived. The page colour only shows past the edges when scrolling. */
+/* Level 2 is green and level 3 is red, after Cindy's two pictures. They are drawn like
+   level 1, with gradients, tiled grain and ink stars, so they stay sharp on any screen.
+   Each fades in as a layer of its own, which phones do cheaply. The page colour
+   underneath only shows past the edges when scrolling. */
 body::before, body::after {
-  content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  content: ""; position: fixed; inset: 0; z-index: -2; pointer-events: none;
   opacity: 0; transition: opacity .7s ease-out; will-change: opacity;
 }
-body::before { background: #365a2e center / cover no-repeat; }
-body::after { background: #8f2020 center / cover no-repeat; }
-.arrived::before { background-image: url("assets/backdrop-green.webp"); }
-.arrived::after { background-image: url("assets/backdrop-red.webp"); }
+body::before {
+  background:
+    url("assets/paper-grain.webp") 0 0 / 220px 220px,
+    radial-gradient(ellipse max(62vw, 330px) 62vh at 50% 50%, #7d9c49 0%, #6c8b40d9 28%, #54763699 55%, #44683040 78%, transparent 100%) no-repeat,
+    #365a2e;
+}
+body::after {
+  background:
+    url("assets/paper-grain.webp") 0 0 / 220px 220px,
+    radial-gradient(ellipse max(62vw, 330px) 62vh at 50% 48%, #d94b3f 0%, #cb3d34d9 28%, #b52d2a99 55%, #a5242440 78%, transparent 100%) no-repeat,
+    #961f1f;
+}
 [data-level="2"] { background-color: #365a2e; transition: background-color 0s .7s; }
-[data-level="3"] { background-color: #8f2020; transition: background-color 0s .7s; }
+[data-level="3"] { background-color: #961f1f; transition: background-color 0s .7s; }
 [data-level="2"]::before, [data-level="3"]::after { opacity: 1; }
-.paper-stars { transition: opacity .7s ease-out; }
-:is([data-level="2"], [data-level="3"]) .paper-stars { opacity: 0; }
+
+[data-level="2"] .paper-stars { --star: url("assets/star-five.webp"); animation: stars-2 .7s ease-out; }
+[data-level="2"] .paper-stars i { --size: clamp(380px, 62vw, 1000px); }
+[data-level="2"] .paper-stars i:nth-child(1) { --x: 86%; --y: 17%; --tilt: 14deg; --color: #8bab52; --strength: .62; }
+[data-level="2"] .paper-stars i:nth-child(2) { --x: 5%; --y: 52%; --tilt: 18deg; --color: #1f4020; --strength: .62; }
+[data-level="2"] .paper-stars i:nth-child(3) { --x: 90%; --y: 88%; --tilt: -8deg; --color: #1f4020; --strength: .62; }
+[data-level="2"] .paper-stars i:nth-child(4) { display: none; }
+
+[data-level="3"] .paper-stars { --star: url("assets/star-eight.webp"); animation: stars-3 .7s ease-out; }
+[data-level="3"] .paper-stars i { --size: clamp(330px, 50vw, 860px); --tilt: 0deg; }
+[data-level="3"] .paper-stars i:nth-child(1) { --x: 12%; --y: 17%; --color: #e2564a; --strength: .62; }
+[data-level="3"] .paper-stars i:nth-child(2) { --x: 97%; --y: 25%; --color: #6a0d10; --strength: .6; }
+[data-level="3"] .paper-stars i:nth-child(3) { --x: 89%; --y: 77%; --color: #e2564a; --strength: .62; }
+[data-level="3"] .paper-stars i:nth-child(4) { --x: 10%; --y: 86%; --color: #6a0d10; --strength: .6; }
+@keyframes stars-2 { from { opacity: 0; } }
+@keyframes stars-3 { from { opacity: 0; } }
 :is([data-level="2"], [data-level="3"]) #resultScore { color: var(--cream); }
 [data-level="2"] .result-actions .button-green { color: var(--ink); background: #c3cc97; }
 [data-level="2"] .result-actions .button-green:hover { background: #ced6a6; }
@@ -350,10 +373,7 @@ body:not(.arrived) .instrument { opacity: .01; }
   }
   .button { min-height: 44px; padding: 8px 13px; font-size: 13px; }
 
-  .paper-stars i { -webkit-mask-image: url("assets/star-soft.webp"); mask-image: url("assets/star-soft.webp"); }
-  @supports (mask-composite: intersect) {
-    .paper-stars i { mask-image: url("assets/star-soft.webp"), url("assets/ink-grain.webp"); }
-  }
+  .paper-stars { --star: url("assets/star-soft.webp"); }
   .paper-stars i:nth-child(1) { --x: -13%; --y: 23%; --size: clamp(300px, 105vw, 640px); }
   .paper-stars i:nth-child(2) { --x: 108%; --y: 2%; --size: clamp(300px, 100vw, 640px); }
   .paper-stars i:nth-child(3) { --x: -12%; --y: 105%; --size: clamp(320px, 110vw, 660px); }
@@ -413,7 +433,8 @@ body:not(.arrived) .instrument { opacity: .01; }
 /* ---------- Reduce Motion ---------- */
 
 @media (prefers-reduced-motion: reduce) {
-  .art, .paper-stars, body::before, body::after { transition: none; }
+  .art, body::before, body::after { transition: none; }
+  .paper-stars { animation: none !important; }
   .cookie.anticipate .art { scale: 1; }
   .cookie-hint { animation: none; }
   [data-stage="gift"].arrived :is(.instrument, .gift-tag) { animation: none; }
