@@ -1,4 +1,4 @@
-// Game flow: gift → opening → packing → ready → playing → result.
+// Game flow: gift → opening → packing → ready → playing → result, then packing again.
 import { LEVELS, PERFECT_WINDOW } from './song.js';
 import * as audio from './audio.js';
 import * as effects from './effects.js';
@@ -10,6 +10,7 @@ const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 const COUNT_IN = 3;          // seconds before the first cookie starts to fall
 const ANTICIPATION = .42;    // how long before landing its match starts to swell
 const UNWRAP_MS = 850;
+const CLEAR_MS = 240;       // how long the old cookies take to fade before a new level
 const PACK_MS = 180 + 7 * 108 + 760 + 40; // matches pack-cookie in style.css
 
 const stage = () => document.body.dataset.stage;
@@ -24,13 +25,17 @@ function setStage(next) {
 
 // ---- Arriving ----
 
+const loaded = []; // kept, so the browser keeps the pictures ready to draw
+const load = name => {
+  const image = new Image();
+  image.src = `assets/${name}.webp`;
+  loaded.push(image);
+  return image.decode();
+};
+
 /** Drop the tin in once its artwork is ready, or after a moment on a slow connection. */
 async function arrive() {
-  const artwork = ['tin', 'cookies', 'ribbon-bands', 'ribbon-bow', 'lace-soft'].map(name => {
-    const image = new Image();
-    image.src = `assets/${name}.webp`;
-    return image.decode();
-  });
+  const artwork = ['tin', 'cookies', 'ribbon-bands', 'ribbon-bow', 'lace-soft'].map(load); // index.html preloads these
   await Promise.race([
     Promise.allSettled([...artwork, document.fonts.load('16px "Jingle Ink"')]),
     new Promise(resolve => setTimeout(resolve, 4000)),
@@ -39,16 +44,8 @@ async function arrive() {
   document.body.classList.add('arrived');
 }
 
-/** Fetch the cookies of the later levels early, so they are there when the level changes. */
-const laterCookies = [];
-function loadLaterCookies() {
-  for (const name of ['cookie-dog', 'cookie-cat-dog']) {
-    const image = new Image();
-    image.src = `assets/${name}.webp`;
-    image.decode().catch(() => {}); // style.css asks for it again when it is needed
-    laterCookies.push(image); // kept, so the browser keeps it ready
-  }
-}
+/** Fetch what the later stages and levels show, so it is there when they start. */
+const loadTheRest = () => Promise.allSettled(['lace', 'cookie-dog', 'star-five', 'cookie-cat-dog', 'star-eight', 'glint'].map(load));
 
 // ---- Opening the gift ----
 
@@ -66,6 +63,26 @@ function packTin() {
   openTimer = setTimeout(showReady, PACK_MS);
 }
 
+/** Clear the tin, then drop in fresh cookies for a level. */
+let clearing = false;
+function repackTin(next) {
+  if (clearing) return;
+  stopFinale();
+  if (reducedMotion.matches) {
+    chooseLevel(next);
+    showReady();
+    return;
+  }
+  clearing = true;
+  const fades = [...keyByNote.values()].map(({ el }) => el.animate({ opacity: [1, 0] }, { duration: CLEAR_MS, fill: 'forwards' }));
+  setTimeout(() => {
+    clearing = false;
+    chooseLevel(next);
+    packTin();
+    for (const fade of fades) fade.cancel();
+  }, CLEAR_MS);
+}
+
 function showReady() {
   clearTimeout(openTimer);
   stopFinale();
@@ -81,7 +98,7 @@ const CARDS = [
   ['Joy to the World', 'This one uses every cookie.', 'Watch for the quick little runs.'],
   ['Jingle Bell Rock', 'The last one has harmony.', 'Tap glowing cookies two at a time.'],
 ];
-const BAR_COLORS = ['#8b906a', '#365a2e', '#8f2020']; // for the browser's own bars, to match style.css
+const BAR_COLORS = ['#8b906a', '#365a2e', '#961f1f']; // for the browser's own bars, to match style.css
 let level = LEVELS[0];
 const levelAfter = current => LEVELS[LEVELS.indexOf(current) + 1]; // undefined after the last one
 
@@ -364,16 +381,13 @@ function layoutChanged() {
 buildTin(press);
 chooseLevel(LEVELS[0]);
 effects.followTin(() => (stage() === 'result' ? null : measure().tin));
-arrive().then(() => { audio.prepare(); loadLaterCookies(); }); // synthesising sound first could make the drop stutter
+arrive().then(() => { audio.prepare(); loadTheRest(); }); // doing this first would delay the drop
 
 $('giftStart').addEventListener('click', openGift);
 $('start').addEventListener('click', startGame);
 $('restart').addEventListener('click', startGame);
-$('again').addEventListener('click', showReady);
-$('otherLevel').addEventListener('click', () => {
-  chooseLevel(levelAfter(level));
-  showReady();
-});
+$('again').addEventListener('click', () => repackTin(level));
+$('otherLevel').addEventListener('click', () => repackTin(levelAfter(level)));
 
 // Letter keys play their notes. Shift+C is the higher C.
 document.addEventListener('keydown', event => {
