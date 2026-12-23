@@ -1,4 +1,4 @@
-// Game flow: gift → opening → packing → ready → playing → result.
+// Game flow: gift → opening → packing → ready → playing → result, then packing again.
 import { LEVELS, PERFECT_WINDOW } from './song.js';
 import * as audio from './audio.js';
 import * as effects from './effects.js';
@@ -10,6 +10,7 @@ const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 const COUNT_IN = 3;          // seconds before the first cookie starts to fall
 const ANTICIPATION = .42;    // how long before landing its match starts to swell
 const UNWRAP_MS = 850;
+const CLEAR_MS = 240;       // how long the old cookies take to fade before a new level
 const PACK_MS = 180 + 7 * 108 + 760 + 40; // matches pack-cookie in style.css
 
 const stage = () => document.body.dataset.stage;
@@ -64,6 +65,26 @@ function openGift() {
 function packTin() {
   setStage('packing');
   openTimer = setTimeout(showReady, PACK_MS);
+}
+
+/** Clear the tin, then drop in fresh cookies for a level. */
+let clearing = false;
+function repackTin(next) {
+  if (clearing) return;
+  stopFinale();
+  if (reducedMotion.matches) {
+    chooseLevel(next);
+    showReady();
+    return;
+  }
+  clearing = true;
+  const fades = [...keyByNote.values()].map(({ el }) => el.animate({ opacity: [1, 0] }, { duration: CLEAR_MS, fill: 'forwards' }));
+  setTimeout(() => {
+    clearing = false;
+    chooseLevel(next);
+    packTin();
+    for (const fade of fades) fade.cancel();
+  }, CLEAR_MS);
 }
 
 function showReady() {
@@ -369,11 +390,8 @@ arrive().then(() => { audio.prepare(); loadLaterCookies(); }); // synthesising s
 $('giftStart').addEventListener('click', openGift);
 $('start').addEventListener('click', startGame);
 $('restart').addEventListener('click', startGame);
-$('again').addEventListener('click', showReady);
-$('otherLevel').addEventListener('click', () => {
-  chooseLevel(levelAfter(level));
-  showReady();
-});
+$('again').addEventListener('click', () => repackTin(level));
+$('otherLevel').addEventListener('click', () => repackTin(levelAfter(level)));
 
 // Letter keys play their notes. Shift+C is the higher C.
 document.addEventListener('keydown', event => {

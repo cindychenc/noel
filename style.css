@@ -328,6 +328,27 @@ body:not(.arrived) .instrument { opacity: .01; }
   100% { transform: translate3d(0, 0, 0) scale(1); }
 }
 
+/* Once they have landed, the animal in the middle glows softly and gives a little
+   wiggle now and then, until the level starts. */
+.cookie[data-type="cat"]::before {
+  content: ""; position: absolute; inset: -17% -13%; opacity: 0; pointer-events: none; will-change: transform, opacity;
+  background: radial-gradient(closest-side, #ffc95ce6 45%, #ffd98a99 68%, #ffe9b800);
+}
+[data-stage="ready"] .cookie[data-type="cat"]::before { animation: center-glow 3.2s .1s ease-in-out infinite; }
+[data-stage="ready"] .cookie[data-type="cat"] .art { animation: center-wiggle 3.2s .1s ease-in-out infinite; }
+@keyframes center-glow {
+  0%, 100% { opacity: 0; transform: scale(.94); }
+  30% { opacity: 1; transform: scale(1.03); }
+  65% { opacity: .55; transform: scale(1); }
+}
+@keyframes center-wiggle {
+  0%, 48%, 100% { transform: none; }
+  10% { transform: translateY(-3%) rotate(-2.5deg) scale(1.03); }
+  20% { transform: translateY(-3%) rotate(2.5deg) scale(1.03); }
+  30% { transform: translateY(-1%) rotate(-1.5deg) scale(1.02); }
+  39% { transform: rotate(.8deg) scale(1.01); }
+}
+
 /* ---------- Result ---------- */
 
 .result { text-align: center; }
@@ -440,5 +461,7 @@ body:not(.arrived) .instrument { opacity: .01; }
   [data-stage="gift"].arrived :is(.instrument, .gift-tag) { animation: none; }
   [data-stage="opening"] :is(.ribbon i, .ribbon .string, .gift-tag) { animation: quiet-fade .22s ease-out both; }
   [data-stage="opening"] .cookie, [data-stage="packing"] .cookie { animation: none; }
+  [data-stage="ready"] .cookie[data-type="cat"] .art { animation: none; }
+  [data-stage="ready"] .cookie[data-type="cat"]::before { animation: none; opacity: .7; }
 }
 @keyframes quiet-fade { to { opacity: 0; } }
