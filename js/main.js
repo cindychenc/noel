@@ -25,13 +25,17 @@ function setStage(next) {
 
 // ---- Arriving ----
 
+const loaded = []; // kept, so the browser keeps the pictures ready to draw
+const load = name => {
+  const image = new Image();
+  image.src = `assets/${name}.webp`;
+  loaded.push(image);
+  return image.decode();
+};
+
 /** Drop the tin in once its artwork is ready, or after a moment on a slow connection. */
 async function arrive() {
-  const artwork = ['tin', 'cookies', 'ribbon-bands', 'ribbon-bow', 'lace-soft'].map(name => {
-    const image = new Image();
-    image.src = `assets/${name}.webp`;
-    return image.decode();
-  });
+  const artwork = ['tin', 'cookies', 'ribbon-bands', 'ribbon-bow', 'lace-soft'].map(load); // index.html preloads these
   await Promise.race([
     Promise.allSettled([...artwork, document.fonts.load('16px "Jingle Ink"')]),
     new Promise(resolve => setTimeout(resolve, 4000)),
@@ -40,16 +44,8 @@ async function arrive() {
   document.body.classList.add('arrived');
 }
 
-/** Fetch the cookies of the later levels early, so they are there when the level changes. */
-const laterCookies = [];
-function loadLaterCookies() {
-  for (const name of ['cookie-dog', 'cookie-cat-dog']) {
-    const image = new Image();
-    image.src = `assets/${name}.webp`;
-    image.decode().catch(() => {}); // style.css asks for it again when it is needed
-    laterCookies.push(image); // kept, so the browser keeps it ready
-  }
-}
+/** Fetch what the later stages and levels show, so it is there when they start. */
+const loadTheRest = () => Promise.allSettled(['lace', 'cookie-dog', 'star-five', 'cookie-cat-dog', 'star-eight', 'glint'].map(load));
 
 // ---- Opening the gift ----
 
@@ -385,7 +381,7 @@ function layoutChanged() {
 buildTin(press);
 chooseLevel(LEVELS[0]);
 effects.followTin(() => (stage() === 'result' ? null : measure().tin));
-arrive().then(() => { audio.prepare(); loadLaterCookies(); }); // synthesising sound first could make the drop stutter
+arrive().then(() => { audio.prepare(); loadTheRest(); }); // doing this first would delay the drop
 
 $('giftStart').addEventListener('click', openGift);
 $('start').addEventListener('click', startGame);

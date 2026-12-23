@@ -24,11 +24,12 @@
   <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
   <meta name="apple-mobile-web-app-title" content="xmas cookies">
 
+  <!-- What the opening scene needs. js/main.js fetches the rest once the tin has arrived. -->
   <link rel="preload" as="image" href="assets/tin.webp" fetchpriority="high">
   <link rel="preload" as="image" href="assets/cookies.webp" fetchpriority="high">
-  <link rel="preload" as="image" href="assets/ribbon-bands.webp">
-  <link rel="preload" as="image" href="assets/ribbon-bow.webp">
-  <link rel="preload" as="image" href="assets/lace-soft.webp">
+  <link rel="preload" as="image" href="assets/ribbon-bands.webp" fetchpriority="high">
+  <link rel="preload" as="image" href="assets/ribbon-bow.webp" fetchpriority="high">
+  <link rel="preload" as="image" href="assets/lace-soft.webp" fetchpriority="high">
   <link rel="preload" as="font" href="assets/jingle-ink.woff" type="font/woff" crossorigin>
   <link rel="stylesheet" href="style.css?v=8">
   <link rel="modulepreload" href="js/song.js">
@@ -43,7 +44,7 @@
 
 <main aria-label="xmas cookies from Cindy">
   <section class="card-area" aria-label="Rhythm challenge">
-    <div id="gameUI" class="card">
+    <div class="card">
       <p id="soundHint">Baked some cookies for you</p>
       <p id="feedback">Turn on your sound.<br>Tap to pack the cookie when it drops.</p>
       <button id="start" class="button button-green">Start</button>
@@ -65,7 +66,7 @@
         <div class="ribbon" aria-hidden="true">
           <i class="bands"></i><i class="string"></i><i class="tail-left"></i><i class="tail-right"></i><i class="loops"></i><i class="knot"></i>
         </div>
-        <div class="gift-tag" id="giftTag">
+        <div class="gift-tag">
           <p>Happy holidays<br>from Cindy</p>
           <button id="giftStart" class="button button-green">Open your gift</button>
         </div>
